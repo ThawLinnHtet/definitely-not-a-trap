@@ -833,8 +833,8 @@
           "id": 63,
           "name": "",
           "type": "coin",
-          "x": 2835,
-          "y": 261,
+          "x": 2890,
+          "y": 195,
           "point": true,
           "width": 0,
           "height": 0,
@@ -1401,7 +1401,7 @@
           "id": 105,
           "name": "",
           "type": "caption",
-          "x": 3587,
+          "x": 3820,
           "y": 0,
           "point": true,
           "width": 0,
@@ -1469,7 +1469,26 @@
             {
               "name": "text",
               "type": "string",
-              "value": "After all those spikes, better jump here too. Probably."
+              "value": "Another coin up high. You know what to do."
+            }
+          ]
+        },
+        {
+          "id": 111,
+          "name": "",
+          "type": "caption",
+          "x": 2780,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "The high coin is worth a jump."
             }
           ]
         }
@@ -1483,5 +1502,5 @@
     }
   ],
   "tilesets": [],
-  "nextobjectid": 111
+  "nextobjectid": 112
 }
