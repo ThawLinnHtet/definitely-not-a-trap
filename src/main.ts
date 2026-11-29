@@ -165,6 +165,9 @@ class Adventure extends Phaser.Scene {
     this.draw = this.add.graphics().setDepth(6);
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,UP,A,D,W,SPACE,ESC,R') as typeof this.keys;
     this.touch=new TouchControls(()=>this.canPlay(),()=>this.pauseGame());
+    document.querySelector('[data-pause]')!.addEventListener('click',()=>{
+      if (!this.touch.portrait && this.canPlay()) this.pauseGame();
+    });
     const togglePause = (event: KeyboardEvent) => {
       if (this.touch.portrait || event.repeat || this.onTitle || this.dead || this.finishOpen || !livesScreen.hidden) return;
       if (event.code === 'Escape' && document.fullscreenElement) return;

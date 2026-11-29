@@ -57,9 +57,7 @@ export class TouchControls {
       button.addEventListener('lostpointercapture', release);
     });
     this.controls.addEventListener('contextmenu', event => event.preventDefault());
-    this.controls.querySelector('button[data-pause]')!.addEventListener('click', () => {
-      if (!this.portrait && canPlay()) pause();
-    });
+
     sync();
   }
 
