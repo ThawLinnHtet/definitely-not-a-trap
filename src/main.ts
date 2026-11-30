@@ -16,6 +16,9 @@ const SPIKE_WARNING_MS = 250;
 const SPIKE_TRIGGER_RANGE = 125;
 const BAIT_WARNING_MS = 120;
 const GATEKEEPER_STOMPS = 3;
+const GATEKEEPER_RETREAT_SPEED = 250;
+const GATEKEEPER_SHELTER_MS = 700;
+const GATEKEEPER_EXIT_DISTANCE = 92;
 const STARTING_LIVES = 2;
 const LIVES_SCREEN_MS = 485;
 const KEYBOARD_JUMP_BUFFER_MS = 128;
@@ -109,6 +112,7 @@ class Adventure extends Phaser.Scene {
   private checkpoint?: number;
   private touch!: TouchControls;
   private gatekeeperDefeated = false;
+  private gatekeeperRetreat?: 'entering' | 'sheltered' | 'returning';
   private lives = STARTING_LIVES;
   private collected = new Set<number>();
   private paused = true;
@@ -265,6 +269,7 @@ class Adventure extends Phaser.Scene {
     return object;
   }
   private loadLevel(index: number) {
+    this.gatekeeperRetreat=undefined;
     this.touch.clear();
     this.index = index;
     const map = levels[index];
@@ -596,7 +601,7 @@ class Adventure extends Phaser.Scene {
         this.die(sprite.x);
         return;
       }
-      if (type==='boss' && this.clock<piece.timer) return;
+      if (type==='boss' && (this.gatekeeperRetreat || this.clock<piece.timer)) return;
       const canStomp = type==='enemy'||type==='hopper'||type==='boss';
       const playerBody = this.player.body as Phaser.Physics.Arcade.Body;
       if (canStomp && playerBody.velocity.y>110 && playerBody.bottom < body.center.y+10) {
@@ -609,6 +614,10 @@ class Adventure extends Phaser.Scene {
             this.exitFlag.setVisible(true);
             this.say('Gatekeeper defeated. The real exit is ahead.');
           }
+        } else if (piece.state===GATEKEEPER_STOMPS-1 && levels[this.index].bossShelter!==undefined) {
+          this.gatekeeperRetreat='entering';
+          sprite.setAlpha(.68);
+          this.say('The gatekeeper is taking cover. Wait for it to come out.');
         } else {
           piece.direction = this.player.x<sprite.x ? 1 : -1;
           piece.timer=this.clock+560;
@@ -805,6 +814,32 @@ class Adventure extends Phaser.Scene {
 
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
   }
+  private moveGatekeeperThroughShelter(piece: Piece, seconds: number) {
+    const shelter=levels[this.index].bossShelter!;
+    const {sprite}=piece;
+    if (this.gatekeeperRetreat==='sheltered') {
+      if (this.clock>=piece.timer) this.gatekeeperRetreat='returning';
+      return;
+    }
+
+    const entering=this.gatekeeperRetreat==='entering';
+    const target=entering?shelter:shelter-GATEKEEPER_EXIT_DISTANCE;
+    const limit=GATEKEEPER_RETREAT_SPEED*seconds;
+    const step=Phaser.Math.Clamp(target-sprite.x,-limit,limit);
+    sprite.setX(sprite.x+step).setFlipX(!entering);
+    (sprite.body as Phaser.Physics.Arcade.Body).updateFromGameObject();
+    if (sprite.x!==target) return;
+
+    if (entering) {
+      this.gatekeeperRetreat='sheltered';
+      piece.timer=this.clock+GATEKEEPER_SHELTER_MS;
+    } else {
+      this.gatekeeperRetreat=undefined;
+      piece.direction=-1;
+      sprite.setAlpha(1);
+      this.say('The gatekeeper is back. One more stomp.');
+    }
+  }
   private tickPiece(piece: Piece, seconds: number) {
     const {type,sprite,x,y,range} = piece;
     const distance = this.player.x-x;
@@ -875,6 +910,10 @@ class Adventure extends Phaser.Scene {
     }
     if (type==='enemy'||type==='hopper'||type==='flyer'||(type==='boss'&&sprite.visible)) {
       const boss = type==='boss';
+      if (boss && this.gatekeeperRetreat) {
+        this.moveGatekeeperThroughShelter(piece,seconds);
+        return;
+      }
       if (boss && this.clock<piece.timer) return;
       if (boss) sprite.setAlpha(1);
       const speed = boss ? 112 + piece.state*19 : type==='flyer'?92:67;
