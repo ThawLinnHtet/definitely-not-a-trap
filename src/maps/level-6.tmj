@@ -202,6 +202,17 @@
           "height": 36,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "id": 100,
+          "name": "Shortcut conveyor",
+          "type": "falseShortcut",
+          "x": 6955,
+          "y": 248,
+          "width": 72,
+          "height": 14,
+          "rotation": 0,
+          "visible": true
         }
       ],
       "type": "objectgroup",
@@ -1324,5 +1335,5 @@
     }
   ],
   "tilesets": [],
-  "nextobjectid": 100
+  "nextobjectid": 102
 }

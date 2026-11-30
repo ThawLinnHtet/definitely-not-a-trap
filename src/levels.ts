@@ -11,6 +11,7 @@ interface Level {
   checkpoints: number[];
   exit: number;
   bossShelter?: number;
+  falseShortcut?: Surface;
   escapeGate?: { x: number; y: number; triggerX: number };
   surfaces: Surface[];
   brakeZones: Surface[];
@@ -35,6 +36,8 @@ function readMap(source: string): Level {
   const layer = (name: string) => map.layers.find(item => item.name === name)?.objects ?? [];
   const objects = layer('Objects');
   const gate = objects.find(item => item.type === 'escapeGate');
+  const terrain = layer('Surfaces');
+  const shortcut = terrain.find(item => item.type === 'falseShortcut');
   const point = (type: string) => {
     const marker = objects.find(item => item.type === type);
     if (!marker) throw new Error(`Level needs a ${type} object`);
@@ -46,6 +49,7 @@ function readMap(source: string): Level {
     checkpoints: objects.filter(item => item.type === 'checkpoint').map(item => item.x),
     exit: point('exit'),
     bossShelter: objects.find(item=>item.type==='bossShelter')?.x,
+    falseShortcut: shortcut && [shortcut.x,shortcut.y,shortcut.width],
     escapeGate: gate && { x: gate.x, y: gate.y, triggerX: gate.x+gate.width },
     platforms: objects.filter(item=>item.type==='platform').map(({x,y,properties})=>({
       x,y,travel:Number(property(properties,'range')),channel:String(property(properties,'channel')),
@@ -53,7 +57,7 @@ function readMap(source: string): Level {
     switches: objects.filter(item=>item.type==='switch').map(({x,y,properties})=>({
       x,y,channel:String(property(properties,'channel')),mounted:property(properties,'mounted')===true,
     })),
-    surfaces: layer('Surfaces').map(({x, y, width}) => [x, y, width]),
+    surfaces: terrain.map(({x, y, width}) => [x, y, width]),
     brakeZones: objects.filter(item=>item.type==='brakeZone').map(({x,y,width})=>[x,y,width]),
     objects: objects.filter(({type}) => kinds.has(type)).map(item => {
       const warningMs = property(item.properties, 'warningMs');

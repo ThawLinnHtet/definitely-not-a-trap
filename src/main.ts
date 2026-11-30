@@ -23,8 +23,9 @@ const STARTING_LIVES = 2;
 const LIVES_SCREEN_MS = 485;
 const KEYBOARD_JUMP_BUFFER_MS = 128;
 const TOUCH_JUMP_BUFFER_MS = 180;
-const GATE_DROP_MS = 360;
+const GATE_DROP_MS = 690;
 const GATE_SPEED = 300;
+const SHORTCUT_BELT_SPEED = 175;
 function levelLabel(index: number) {
   return `Level ${index + 1}`;
 }
@@ -120,6 +121,7 @@ class Adventure extends Phaser.Scene {
   private onTitle = true;
   private started = false;
   private finishOpen = false;
+  private shortcutRevealed = false;
   private escapeGate?: { x: number; startedAt?: number };
   private lastGround = -1000;
   private jumpBufferedUntil = 0;
@@ -285,6 +287,7 @@ class Adventure extends Phaser.Scene {
     this.lines.clear();
     this.dead = false;
     this.finishOpen = false;
+    this.shortcutRevealed=false;
     this.escapeGate = map.escapeGate && { x: map.escapeGate.x };
     this.lastGround = -1000;
     this.jumpBufferedUntil = 0;
@@ -328,6 +331,19 @@ class Adventure extends Phaser.Scene {
       for (let left=x+3;left+9<x+width;left+=9) {
         stripes.fillPoints([{x:left,y:y+4},{x:left+4,y:y+4},{x:left+9,y:y-2},{x:left+5,y:y-2}],true);
       }
+    }
+    if (map.falseShortcut) {
+      const [x,y,width]=map.falseShortcut;
+      const belt=this.track(this.add.graphics().setDepth(2));
+      belt.fillStyle(0x342b34).fillRect(x,y-4,width,13);
+      belt.fillStyle(0xe8ba71);
+      for (let left=x+6;left+10<x+width;left+=16) {
+        belt.fillTriangle(left,y+2,left+9,y-2,left+9,y+6);
+      }
+      this.track(this.add.text(x-8,y-15,'Shortcut ↗',{
+        fontFamily:'Pixelify Sans, monospace',fontSize:'15px',color:'#ffdda2',
+        stroke:'#392832',strokeThickness:3,
+      }).setOrigin(0,1).setDepth(3));
     }
     const spawnX = this.checkpoint ?? map.start;
     this.player = this.track(this.physics.add.image(spawnX,this.groundAt(spawnX)-28,'body'))
@@ -994,7 +1010,15 @@ class Adventure extends Phaser.Scene {
     const speed=body.velocity.x;
     const reversing=direction!==0 && Math.sign(speed)!==direction;
     const acceleration=floor ? (direction ? reversing ? 3250 : 2360 : 3100) : direction ? 1390 : 265;
-    const targetSpeed=direction*248;
+    const shortcut=levels[this.index].falseShortcut;
+    const onBelt=!launched && floor && shortcut!==undefined &&
+      body.right>shortcut[0] && body.left<shortcut[0]+shortcut[2] && Math.abs(body.bottom-shortcut[1])<=3;
+    if (onBelt && !this.shortcutRevealed) {
+      this.shortcutRevealed=true;
+      this.say('Wrong way. Drop back to the lower path.');
+      sound(280,.15,120);
+    }
+    const targetSpeed=direction*248-(onBelt?SHORTCUT_BELT_SPEED:0);
     const adjustment=Phaser.Math.Clamp(targetSpeed-speed,-acceleration*seconds,acceleration*seconds);
     this.player.setVelocityX(speed+adjustment);
     if (reversing && floor && Math.abs(speed)>175 && Math.abs(speed+adjustment)<=175) {
