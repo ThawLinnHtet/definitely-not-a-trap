@@ -21,6 +21,7 @@ const GATEKEEPER_SHELTER_MS = 700;
 const GATEKEEPER_EXIT_DISTANCE = 92;
 const STARTING_LIVES = 2;
 const LIVES_SCREEN_MS = 485;
+const CHECKPOINT_STATUS_MS = 1250;
 const KEYBOARD_JUMP_BUFFER_MS = 128;
 const TOUCH_JUMP_BUFFER_MS = 180;
 const GATE_DROP_MS = 690;
@@ -33,6 +34,7 @@ function levelLabel(index: number) {
 const saveKey = 'definitely-not-a-trap-progress';
 const hud = document.querySelector<HTMLElement>('#hud')!;
 const label = document.querySelector<HTMLElement>('#level')!;
+const checkpointStatus = document.querySelector<HTMLElement>('#checkpoint-status')!;
 const coins = document.querySelector<HTMLElement>('#coins')!;
 const livesScreen = document.querySelector<HTMLElement>('#lives-screen')!;
 const livesCount = document.querySelector<HTMLElement>('#lives-count')!;
@@ -111,6 +113,8 @@ function closeMenu() {
 class Adventure extends Phaser.Scene {
   private index = 0;
   private checkpoint?: number;
+  private readonly checkpointFlags = new Map<number, Phaser.GameObjects.Image>();
+  private checkpointStatusUntil = 0;
   private touch!: TouchControls;
   private gatekeeperDefeated = false;
   private gatekeeperRetreat?: 'entering' | 'sheltered' | 'returning';
@@ -260,6 +264,10 @@ class Adventure extends Phaser.Scene {
       g.fillStyle(0xd7ba93);
       for (let i=0;i<3;i++) g.fillTriangle(i*13+3,23,i*13+7,2,i*13+10,23);
     });
+    texture('checkpoint-folded',36,62,()=>{
+      fill(0x533723,4,0,5,62); fill(0xd9ad6c,5,1,2,60);
+      fill(0x6f5342,8,5,7,17); fill(0xb98b60,9,5,3,14);
+    });
     texture('exit',36,62,()=>{
       fill(0x533723,4,0,5,62); fill(0xd9ad6c,5,1,2,60); fill(0x57723b,8,4,26,20);
       fill(0x91a755,9,4,24,3); fill(0xffe3a4,16,9,11,3); fill(0xffe3a4,23,12,4,4);
@@ -298,6 +306,9 @@ class Adventure extends Phaser.Scene {
     this.jumpHeld = false;
     this.clock = 0;
     this.captionUntil = 0;
+    this.checkpointFlags.clear();
+    this.checkpointStatusUntil=0;
+    checkpointStatus.textContent='';
     this.scaleCamera = 0;
     caption.textContent = '';
     label.textContent = levelLabel(index);
@@ -382,8 +393,10 @@ class Adventure extends Phaser.Scene {
     }
     for (const x of map.checkpoints) {
       if (index===0 && x<W) continue;
-      this.track(this.add.image(x,this.groundAt(x),'exit').setOrigin(.5,1).setDepth(4)
-        .setTint(0xe7ac70).setScale(.66));
+      const active=x===this.checkpoint;
+      const flag=this.track(this.add.image(x,this.groundAt(x),active?'exit':'checkpoint-folded')
+        .setOrigin(4/36,1).setDepth(4).setScale(.66));
+      this.checkpointFlags.set(x,flag);
     }
     this.scaleCamera=this.scrollTarget(spawnX);
     this.positionCamera();
@@ -646,6 +659,21 @@ class Adventure extends Phaser.Scene {
   private syncCoinCount() {
     coins.hidden=this.collected.size===0;
     coins.textContent=`Coins ${this.collected.size}`;
+  }
+  private saveCheckpoint(x: number) {
+    if (this.checkpoint!==undefined) this.checkpointFlags.get(this.checkpoint)?.setTexture('checkpoint-folded');
+    this.checkpoint=x;
+    const flag=this.checkpointFlags.get(x);
+    if (flag) {
+      flag.setTexture('exit');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        flag.setScale(.25,.66);
+        this.tweens.add({targets:flag,scaleX:.66,duration:150,ease:'Quad.Out'});
+      }
+    }
+    checkpointStatus.textContent='Checkpoint saved';
+    this.checkpointStatusUntil=this.clock+CHECKPOINT_STATUS_MS;
+    sound(525,.16,760);
   }
   private say(line: string) {
     caption.textContent = line;
@@ -1034,10 +1062,11 @@ class Adventure extends Phaser.Scene {
     if (floor) {
       const marker=map.checkpoints.find(x=>x>(this.checkpoint ?? -1) &&
         this.player.x>=x && this.player.x<x+57 && Math.abs(body.bottom-this.groundAt(x))<=3);
-      if (marker!==undefined) {
-        this.checkpoint=marker;
-        sound(525,.16,760);
-      }
+      if (marker!==undefined) this.saveCheckpoint(marker);
+    }
+    if (this.checkpointStatusUntil && this.clock>=this.checkpointStatusUntil) {
+      this.checkpointStatusUntil=0;
+      checkpointStatus.textContent='';
     }
     if (this.captionUntil && this.clock>this.captionUntil) {
       this.captionUntil=0;

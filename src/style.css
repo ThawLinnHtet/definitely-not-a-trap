@@ -12,6 +12,8 @@ canvas{display:block;image-rendering:pixelated}
 #level,#caption{position:absolute;display:grid;place-items:center;font-weight:bold;white-space:nowrap;line-height:1}
 #level{left:.96cqw;top:.96cqw;min-width:11.75cqw;height:max(22px,3cqw);padding:0 .9cqw;font-size:clamp(11px,1.76cqw,34px)}
 #caption{left:50%;transform:translateX(-50%);top:3.3cqw;min-width:39cqw;min-height:4.4cqw;max-width:86%;padding:.58cqw 1.85cqw;font-size:clamp(12px,2.05cqw,40px);letter-spacing:.065em;text-align:center;white-space:normal}
+#checkpoint-status{position:absolute;left:.96cqw;top:calc(var(--screen-top) + max(22px,3cqw) + 5px);padding:4px 6px;font-size:clamp(12px,1.45cqw,22px);font-weight:bold;z-index:1}
+#checkpoint-status:empty{clip-path:inset(50%)}
 #caption:empty,#level:empty,#coins[hidden]{display:none}
 #coins{position:absolute;right:calc(var(--screen-right) + 52px);top:var(--screen-top);padding:.5cqw .9cqw;font-weight:bold;font-size:clamp(11px,1.47cqw,29px);line-height:1.25;font-variant-numeric:tabular-nums}
 #lives-screen{display:grid;place-items:center;background:#16110f;color:#fff0ca}
@@ -135,7 +137,8 @@ button:disabled{opacity:.48;cursor:default}
   #menu p{font-size:15px}
   #menu .actions{gap:5px}
   #menu button{min-height:44px;font-size:16px}
-  #level{left:var(--screen-left);top:var(--screen-top)}
+  #level,#checkpoint-status{left:var(--screen-left)}
+  #level{top:var(--screen-top)}
 
   #caption{top:calc(var(--screen-top) + 28px);max-width:64%;font-size:clamp(13px,2.05cqw,22px)}
 }

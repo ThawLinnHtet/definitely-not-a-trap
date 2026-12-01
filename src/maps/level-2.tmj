@@ -570,7 +570,7 @@
         {
           "id": 45,
           "name": "",
-          "type": "bait",
+          "type": "coin",
           "x": 6071,
           "y": 308,
           "point": true,
@@ -1425,6 +1425,25 @@
           "height": 0,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "id": 123,
+          "name": "Shelf trap",
+          "type": "spikes",
+          "x": 6060,
+          "y": 252,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 160
+            }
+          ]
         }
       ],
       "type": "objectgroup",
@@ -1581,5 +1600,5 @@
     }
   ],
   "tilesets": [],
-  "nextobjectid": 123
+  "nextobjectid": 124
 }
