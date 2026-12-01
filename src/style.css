@@ -26,6 +26,9 @@ canvas{display:block;image-rendering:pixelated}
 #menu{width:min(clamp(250px,39cqw,560px),88cqw);max-height:100%;overflow:auto;text-align:center;padding:2.1cqw 2.4cqw}
 h1{font-size:clamp(18px,2.9cqw,45px);line-height:1.12;margin:0 0 1.25cqw}p{font-size:clamp(11px,1.42cqw,21px);line-height:1.45;margin:.8cqw 0}
 .actions{display:grid;gap:.55cqw;margin-top:1.5cqw}
+#menu > p{white-space:pre-line}
+.level-record{display:grid;gap:3px}
+.level-record small{color:#e5c89e;font-size:clamp(12px,1.15cqw,16px);line-height:1.25}
 button{background:#593b28;border:2px solid #ae845a;color:inherit;font:inherit;font-weight:bold;font-size:clamp(11px,1.35cqw,20px);padding:.55cqw 1cqw;cursor:pointer}
 button:hover,button:focus-visible{background:#795638;outline:2px solid #fff0ca;outline-offset:-4px}
 button:disabled{opacity:.48;cursor:default}

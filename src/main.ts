@@ -4,6 +4,7 @@ import '@fontsource/pixelify-sans/latin-700.css';
 import './style.css';
 import { levels, type Kind } from './levels';
 import { TouchControls } from './touch-controls';
+import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
 import { heroTexture, registerHeroFrames } from './hero-art';
 
@@ -85,7 +86,7 @@ function sound(cue: number | TrapSound, duration = .11, end?: number) {
   } catch { /* The game remains playable without sound. */ }
 }
 
-type Action = { title: string; run: () => void; disabled?: boolean };
+type Action = { title: string; run: () => void; disabled?: boolean; record?: string };
 function showMenu(title: string, detail: string, actions: Action[]) {
   menu.replaceChildren();
   const heading = document.createElement('h1');
@@ -94,12 +95,23 @@ function showMenu(title: string, detail: string, actions: Action[]) {
   description.textContent = detail;
   const group = document.createElement('div');
   group.className = 'actions';
-  actions.forEach(action => {
+  actions.forEach((action,index) => {
     const button = document.createElement('button');
     button.textContent = action.title;
     button.disabled = !!action.disabled;
     button.addEventListener('click', action.run);
-    group.append(button);
+    if (action.record) {
+      const row=document.createElement('div');
+      row.className='level-record';
+      const best=document.createElement('small');
+      best.id='level-record-'+index;
+      best.textContent=action.record;
+      button.setAttribute('aria-describedby',best.id);
+      row.append(button,best);
+      group.append(row);
+    } else {
+      group.append(button);
+    }
   });
   menu.append(heading, description, group);
   overlay.hidden = false;
@@ -113,6 +125,9 @@ function closeMenu() {
 class Adventure extends Phaser.Scene {
   private index = 0;
   private checkpoint?: number;
+  private runId?: string;
+  private runMilliseconds = 0;
+  private runDeaths = 0;
   private readonly checkpointFlags = new Map<number, Phaser.GameObjects.Image>();
   private checkpointStatusUntil = 0;
   private touch!: TouchControls;
@@ -191,6 +206,14 @@ class Adventure extends Phaser.Scene {
     });
     this.game.events.on(Phaser.Core.Events.BLUR, () => {
       if (this.canPlay()) this.pauseGame();
+    });
+    const saveCurrentRun=()=>this.persistRun();
+    window.addEventListener('pagehide',saveCurrentRun);
+    const saveWhenHidden=()=>{if (document.hidden) saveCurrentRun();};
+    document.addEventListener('visibilitychange',saveWhenHidden);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
+      window.removeEventListener('pagehide',saveCurrentRun);
+      document.removeEventListener('visibilitychange',saveWhenHidden);
     });
     this.loadLevel(0);
     this.scale.on(Phaser.Scale.Events.RESIZE,this.positionCamera,this);
@@ -278,7 +301,7 @@ class Adventure extends Phaser.Scene {
     this.actors.push(object);
     return object;
   }
-  private loadLevel(index: number) {
+  private loadLevel(index: number, bossHits = 0) {
     this.gatekeeperRetreat=undefined;
     this.touch.clear();
     this.index = index;
@@ -381,7 +404,10 @@ class Adventure extends Phaser.Scene {
       if (this.gatekeeperDefeated && (type==='boss' || type==='fakeExit')) return;
       if (type==='bridge' || type==='coinBridge') {
         if (range) this.addBridge(x,y,range,type==='coinBridge');
-      } else if (type!=='coin' || !this.collected.has(i)) this.spawn(type,x,y,range,i,warningMs);
+      } else if (type!=='coin' || !this.collected.has(i)) {
+        const piece=this.spawn(type,x,y,range,i,warningMs);
+        if (type==='boss') piece.state=bossHits;
+      }
     });
     this.exitFlag=this.track(this.add.image(map.exit,this.groundAt(map.exit),'exit').setOrigin(.5,1).setDepth(4));
     this.exitFlag.setVisible(this.gatekeeperDefeated || !map.objects.some(([type])=>type==='boss'));
@@ -600,6 +626,7 @@ class Adventure extends Phaser.Scene {
       if (type==='coin' || type==='bait') {
         if (type==='coin') {
           this.collected.add(id);
+          this.persistRun();
           sprite.disableBody(true,true);
           this.syncCoinCount();
           this.coinSpark.emitParticleAt(sprite.x,sprite.y,7);
@@ -652,6 +679,7 @@ class Adventure extends Phaser.Scene {
           piece.timer=this.clock+560;
           sprite.setAlpha(.46);
         }
+        if (type==='boss') this.persistRun();
       } else this.die(sprite.x);
     }));
     return piece;
@@ -663,6 +691,7 @@ class Adventure extends Phaser.Scene {
   private saveCheckpoint(x: number) {
     if (this.checkpoint!==undefined) this.checkpointFlags.get(this.checkpoint)?.setTexture('checkpoint-folded');
     this.checkpoint=x;
+    this.persistRun();
     const flag=this.checkpointFlags.get(x);
     if (flag) {
       flag.setTexture('exit');
@@ -706,6 +735,8 @@ class Adventure extends Phaser.Scene {
     this.dead=true;
     this.touch.clear();
     this.lives--;
+    this.runDeaths++;
+    this.persistRun();
     this.physics.pause();
 
     const {hero}=this;
@@ -742,17 +773,30 @@ class Adventure extends Phaser.Scene {
       if (this.touch.portrait && this.canPlay()) this.pauseGame();
     });
   }
-  private start(index: number, freshRun = true) {
+  private persistRun(replace=false) {
+    if (!this.runId || !this.started || this.finishOpen) return;
+    const bossHits=this.gatekeeperDefeated ? GATEKEEPER_STOMPS :
+      this.dead ? 0 : this.pieces.find(piece=>piece.type==='boss')?.state ?? 0;
+    writeRun({
+      id:this.runId,index:this.index,checkpoint:this.checkpoint,lives:this.lives,
+      coins:[...this.collected],bossHits,timeMs:Math.round(this.runMilliseconds),deaths:this.runDeaths,
+    },replace);
+  }
+  private start(index: number, freshRun = true, restored?: SavedRun) {
     this.onTitle = false;
     this.started = true;
-    this.checkpoint = undefined;
-    this.gatekeeperDefeated = false;
-    if (freshRun) this.lives=STARTING_LIVES;
-    this.collected.clear();
+    this.runId=restored?.id ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
+    this.runMilliseconds=restored?.timeMs ?? 0;
+    this.runDeaths=restored?.deaths ?? 0;
+    this.checkpoint=restored?.checkpoint;
+    this.gatekeeperDefeated=restored?.bossHits===GATEKEEPER_STOMPS;
+    this.lives=restored?.lives ?? (freshRun?STARTING_LIVES:this.lives);
+    this.collected=new Set(restored?.coins);
     this.paused = false;
     closeMenu();
     hud.hidden = false;
-    this.loadLevel(index);
+    this.loadLevel(index,restored?.bossHits);
+    this.persistRun(true);
     this.showLives(()=>this.physics.resume());
     sound(385,.13,540);
   }
@@ -761,16 +805,27 @@ class Adventure extends Phaser.Scene {
     this.paused = true;
     hud.hidden = true;
     this.physics.pause();
+    const saved=readRun();
     showMenu('Definitely Not a Trap!', 'The easiest game you’ll never finish.', [
-      {title:this.started?'Continue':unlocked>0?'Continue Adventure':'Start Adventure',run:()=>this.started ? this.resumeGame() : this.start(unlocked)},
+      {title:saved ? (saved.checkpoint===undefined?'Resume '+levelLabel(saved.index):'Continue from Checkpoint') :
+        (this.started?'Continue':unlocked>0?'Continue Adventure':'Start Adventure'),run:()=>{
+        if (saved) this.start(saved.index,false,saved);
+        else if (this.started) this.resumeGame();
+        else this.start(unlocked);
+      }},
       {title:'Level Select',run:()=>this.select()},
       {title:muted?'Sound Off':'Sound On',run:()=>{ muted=!muted; saveProgress(); this.title(); }},
     ]);
   }
   private select() {
     const instructions=this.touch.enabled ? 'Use the side arrows to move and the up arrow to jump.' : 'Arrow keys or A / D to move. Space, W or ↑ to jump.';
+    const records=readRecords();
     showMenu('Level Select',instructions, [
-      ...levels.map((_, index)=>({title:levelLabel(index), run:()=>this.start(index), disabled:index>unlocked})),
+      ...levels.map((_,index)=>{
+        const best=records[index];
+        return {title:levelLabel(index),run:()=>this.start(index),disabled:index>unlocked,
+          record:best ? 'Best '+formatTime(best.timeMs)+' · Fewest deaths '+best.deaths : undefined};
+      }),
       {title:'Back',run:()=>this.title()},
     ]);
   }
@@ -781,6 +836,7 @@ class Adventure extends Phaser.Scene {
     this.touch.clear();
     this.paused=true;
     this.physics.pause();
+    this.persistRun();
     showMenu('Paused', `Coins ${this.collected.size}${this.touch.enabled?'':' · P to resume'}`,[
       {title:'Resume',run:()=>this.resumeGame()},
       {title:'Restart Level',run:()=>this.start(this.index)},
@@ -802,6 +858,9 @@ class Adventure extends Phaser.Scene {
     this.paused=true;
     this.started=false;
     this.physics.pause();
+    const timeMs=Math.round(this.runMilliseconds);
+    const best=recordClear(this.index,timeMs,this.runDeaths);
+    finishRun(this.runId);
     const last = this.index===levels.length-1;
     unlocked = Math.max(unlocked,Math.min(this.index+1,levels.length-1));
     saveProgress();
@@ -810,7 +869,7 @@ class Adventure extends Phaser.Scene {
       return;
     }
     sound(550,.24,880);
-    showMenu(last?'Adventure Complete':`${levelLabel(this.index)} Clear`,`Coins ${this.collected.size}`,[
+    showMenu(last?'Adventure Complete':`${levelLabel(this.index)} Clear`,`Coins ${this.collected.size} · Time ${formatTime(timeMs)} · Deaths ${this.runDeaths}\nBest ${formatTime(best.timeMs)} · Fewest deaths ${best.deaths}`,[
       {title:last?'Level Select':'Next Level',run:()=>last?this.select():this.start(this.index+1,false)},
       {title:'Play Again',run:()=>this.start(this.index,false)},
       {title:'Main Menu',run:()=>this.title()},
@@ -991,13 +1050,23 @@ class Adventure extends Phaser.Scene {
       sprite.setVisible(false);
       this.say('That flag was bait! Jump on the gatekeeper three times to open the real exit.');
       const boss = this.pieces.find(item=>item.type==='boss');
-      if (boss) boss.sprite.setPosition(boss.x,boss.y-boss.sprite.height/2).setVisible(true);
+      if (boss) {
+        boss.sprite.setPosition(boss.x,boss.y-boss.sprite.height/2).setVisible(true);
+        if (boss.state===GATEKEEPER_STOMPS-1 && levels[this.index].bossShelter!==undefined) {
+          this.gatekeeperRetreat='entering';
+          boss.sprite.setAlpha(.68);
+          this.say('Two stomps saved. Wait for the gatekeeper to come out.');
+        } else if (boss.state>0) {
+          this.say('One stomp saved. Two more to open the exit.');
+        }
+      }
       sound(310,.21,75);
     }
   }
   update(_time: number,delta: number) {
     if (!this.player || !this.canPlay() || this.touch.portrait) return;
     this.clock+=delta;
+    this.runMilliseconds+=delta;
     const seconds=Math.min(delta,48)/1000;
     const k=this.keys;
     const left=k.LEFT.isDown||k.A.isDown||this.touch.down('left');
