@@ -1,4 +1,4 @@
-import { levels } from './levels';
+import { isCollectible, levels } from './levels';
 
 const RUN_KEY = 'definitely-not-a-trap-checkpoint';
 const RECORDS_KEY = 'definitely-not-a-trap-records';
@@ -39,7 +39,7 @@ export function readRun(): SavedRun | undefined {
       !nonnegativeInteger(saved.deaths) || !nonnegativeInteger(saved.bossHits) || saved.bossHits>3) return;
   if (saved.bossHits && !level.objects.some(([type])=>type==='boss')) return;
   if (!Array.isArray(saved.coins) ||
-      !saved.coins.every(id=>nonnegativeInteger(id) && level.objects[id]?.[0]==='coin')) return;
+      !saved.coins.every(id=>nonnegativeInteger(id) && isCollectible(level.objects[id]?.[0]))) return;
   return saved;
 }
 

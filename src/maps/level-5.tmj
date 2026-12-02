@@ -947,15 +947,22 @@
         },
         {
           "id": 76,
-          "name": "",
-          "type": "coin",
-          "x": 4180,
+          "name": "Rolling ledge coin",
+          "type": "rollingCoin",
+          "x": 4210,
           "y": 277,
           "point": true,
           "width": 0,
           "height": 0,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 126
+            }
+          ]
         },
         {
           "id": 77,

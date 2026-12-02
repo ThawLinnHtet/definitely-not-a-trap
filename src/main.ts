@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import './style.css';
-import { levels, type Kind } from './levels';
+import { isCollectible, levels, type Kind } from './levels';
 import { TouchControls } from './touch-controls';
 import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
@@ -11,6 +11,7 @@ import { heroTexture, registerHeroFrames } from './hero-art';
 const W = 836;
 const H = 470;
 const CAMERA_ZOOM = .89;
+const ROLLING_COIN_SPEED = 210;
 const ROCK_WARNING_MS = 130;
 const ROCK_TRIGGER_RANGE = 76;
 const DOUBLE_ROCK_TRIGGER_RANGE = 140;
@@ -408,7 +409,7 @@ class Adventure extends Phaser.Scene {
       if (this.gatekeeperDefeated && (type==='boss' || type==='fakeExit')) return;
       if (type==='bridge' || type==='coinBridge') {
         if (range) this.addBridge(x,y,range,type==='coinBridge');
-      } else if (type!=='coin' || !this.collected.has(i)) {
+      } else if (!isCollectible(type) || !this.collected.has(i)) {
         const piece=this.spawn(type,x,y,range,i,warningMs);
         if (type==='boss') piece.state=bossHits;
       }
@@ -601,7 +602,7 @@ class Adventure extends Phaser.Scene {
     }
   }
   private spawn(type: Exclude<Kind,'coinBridge'>,x: number,y: number,range=0,id=-1,warningMs=SPIKE_WARNING_MS) {
-    const texture = type==='bridge' ? 'plank' : type==='bait' ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
+    const texture = type==='bridge' ? 'plank' : (type==='bait' || type==='rollingCoin') ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
     const sprite = this.track(this.physics.add.image(x,y,texture)).setDepth(4);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
@@ -615,7 +616,7 @@ class Adventure extends Phaser.Scene {
     }
     if (type==='spikes' || type==='jumpSpikes') sprite.setY(y-12).setVisible(false);
     else if (type==='falling' || type==='doubleRock' || type==='chase' || type==='boss') sprite.setVisible(false);
-    else if (type!=='coin' && type!=='bait' && type!=='flyer') sprite.setY(y-sprite.height/2);
+    else if (!isCollectible(type) && type!=='bait' && type!=='flyer') sprite.setY(y-sprite.height/2);
     body.updateFromGameObject();
     if (type==='fakeExit') return piece;
     this.colliders.push(this.physics.add.overlap(this.player,sprite,()=>{
@@ -627,8 +628,9 @@ class Adventure extends Phaser.Scene {
         return;
       }
       if (!sprite.visible) return;
-      if (type==='coin' || type==='bait') {
-        if (type==='coin') {
+      if (isCollectible(type) || type==='bait') {
+        if (isCollectible(type)) {
+          if (type==='rollingCoin' && piece.state<2) return;
           this.collected.add(id);
           this.persistRun();
           sprite.disableBody(true,true);
@@ -947,10 +949,38 @@ class Adventure extends Phaser.Scene {
       this.say('The gatekeeper is back. One more stomp.');
     }
   }
+  private tickRollingCoin(piece: Piece, seconds: number) {
+    const {sprite,x,y,range}=piece;
+    const lip=x+range;
+    const playerBody=this.player.body as Phaser.Physics.Arcade.Body;
+    const nearbyHeight=Math.abs(this.player.y-y)<34;
+
+    if (piece.state===0) {
+      if (!nearbyHeight || Math.abs(this.player.x-x)>70) return;
+      piece.state=1;
+      sound(610,.12,350);
+    }
+
+    const forward=piece.state===1;
+    const target=forward ? lip : x;
+    const step=ROLLING_COIN_SPEED*seconds;
+    sprite.setX(Phaser.Math.Clamp(target,sprite.x-step,sprite.x+step));
+    if (sprite.x===target) sprite.setAngle(0);
+    else sprite.setAngle(sprite.angle+(forward ? 480 : -480)*seconds);
+    (sprite.body as Phaser.Physics.Arcade.Body).updateFromGameObject();
+
+    const stopped=(playerBody.blocked.down || playerBody.touching.down) && Math.abs(playerBody.velocity.x)<26;
+    if (forward && sprite.x===lip && stopped && nearbyHeight &&
+        this.player.x>=lip-58 && this.player.x<=lip+8) {
+      piece.state=2;
+      sound(370,.12,580);
+    }
+  }
   private tickPiece(piece: Piece, seconds: number) {
     const {type,sprite,x,y,range} = piece;
     const distance = this.player.x-x;
     if (!sprite.active) return;
+    if (type==='rollingCoin') this.tickRollingCoin(piece,seconds);
     if (type==='bridge' && piece.state===1) {
       sprite.setAngle(Math.round(Math.sin(this.clock/23)*3));
       if (this.clock>=piece.timer) {
