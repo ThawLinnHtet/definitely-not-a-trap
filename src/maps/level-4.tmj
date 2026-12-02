@@ -1326,8 +1326,8 @@
         },
         {
           "id": 116,
-          "name": "",
-          "type": "falling",
+          "name": "Two-stage rock fall",
+          "type": "doubleRock",
           "x": 7005,
           "y": 333,
           "point": true,

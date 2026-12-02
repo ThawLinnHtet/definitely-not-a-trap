@@ -13,6 +13,10 @@ const H = 470;
 const CAMERA_ZOOM = .89;
 const ROCK_WARNING_MS = 130;
 const ROCK_TRIGGER_RANGE = 76;
+const DOUBLE_ROCK_TRIGGER_RANGE = 140;
+const DECOY_ROCK_OFFSET = 44;
+const DECOY_ROCK_WARNING_MS = 83;
+const SECOND_ROCK_WARNING_MS = 75;
 const SPIKE_WARNING_MS = 250;
 const SPIKE_TRIGGER_RANGE = 125;
 const BAIT_WARNING_MS = 120;
@@ -44,7 +48,7 @@ const caption = document.querySelector<HTMLElement>('#caption')!;
 const overlay = document.querySelector<HTMLElement>('#overlay')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
 type Sprite = Phaser.Physics.Arcade.Image;
-type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; warningMs: number; timer: number; direction: number; state: number };
+type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; warningMs: number; timer: number; direction: number; state: number; decoyLanded?: boolean };
 type RailPlatform = { sprite: Sprite; left: number; right: number; channel: string; direction: number };
 type PressureSwitch = { sprite: Phaser.GameObjects.Image; rail: RailPlatform; offset: number | null; y: number; pressed: boolean };
 let unlocked = 0;
@@ -597,7 +601,7 @@ class Adventure extends Phaser.Scene {
     }
   }
   private spawn(type: Exclude<Kind,'coinBridge'>,x: number,y: number,range=0,id=-1,warningMs=SPIKE_WARNING_MS) {
-    const texture = type==='bridge' ? 'plank' : type==='bait' ? 'coin' : type==='falling' ? 'rock' : (type==='spikes' || type==='jumpSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
+    const texture = type==='bridge' ? 'plank' : type==='bait' ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
     const sprite = this.track(this.physics.add.image(x,y,texture)).setDepth(4);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
@@ -610,7 +614,7 @@ class Adventure extends Phaser.Scene {
       return piece;
     }
     if (type==='spikes' || type==='jumpSpikes') sprite.setY(y-12).setVisible(false);
-    else if (type==='falling' || type==='chase' || type==='boss') sprite.setVisible(false);
+    else if (type==='falling' || type==='doubleRock' || type==='chase' || type==='boss') sprite.setVisible(false);
     else if (type!=='coin' && type!=='bait' && type!=='flyer') sprite.setY(y-sprite.height/2);
     body.updateFromGameObject();
     if (type==='fakeExit') return piece;
@@ -649,8 +653,8 @@ class Adventure extends Phaser.Scene {
         } else if (piece.state===2) this.die(sprite.x);
         return;
       }
-      if (type==='falling') {
-        if (piece.state!==2) return;
+      if (type==='falling' || type==='doubleRock') {
+        if (piece.state!==2 || (type==='doubleRock' && !piece.decoyLanded)) return;
         piece.state=3;
         sprite.disableBody(true,true);
         this.dust.emitParticleAt(sprite.x,sprite.y+9,9);
@@ -984,17 +988,24 @@ class Adventure extends Phaser.Scene {
         }
       }
     }
-    if (type==='falling') {
-      if (piece.state===0 && Math.abs(distance)<=ROCK_TRIGGER_RANGE) {
+    if (type==='falling' || type==='doubleRock') {
+      const decoy=type==='doubleRock' && !piece.decoyLanded;
+      const dropX=decoy ? x+DECOY_ROCK_OFFSET : x;
+      const triggerRange=decoy ? DOUBLE_ROCK_TRIGGER_RANGE : ROCK_TRIGGER_RANGE;
+      if (piece.state===0 && Math.abs(distance)<=triggerRange) {
         piece.state=1;
-        piece.timer=this.clock+ROCK_WARNING_MS;
+        piece.timer=this.clock+(decoy ? DECOY_ROCK_WARNING_MS : ROCK_WARNING_MS);
         sound('rock-warning');
       }
       if (piece.state===1) {
-        this.drawTrapWarning(x,y-3);
+        this.drawTrapWarning(dropX,y-3);
+        if (type==='doubleRock' && piece.decoyLanded) {
+          this.draw.fillStyle(0xffd28e,.72).fillEllipse(x,y-1,58,8);
+        }
         if (this.clock>=piece.timer) {
           piece.state=2;
-          sprite.enableBody(true,x,32,true,true);
+          sprite.enableBody(true,dropX,32,true,true);
+          sprite.setAlpha(decoy ? .65 : 1).setDepth(decoy ? 0 : 4);
           (sprite.body as Phaser.Physics.Arcade.Body).setAllowGravity(true);
           sprite.setMaxVelocity(0,1800).setVelocityY(1120).setGravityY(2250);
           piece.timer=this.clock+1120;
@@ -1002,12 +1013,19 @@ class Adventure extends Phaser.Scene {
       }
       if (piece.state===2) {
         const width=36+Phaser.Math.Clamp(sprite.y/y,0,1)*18;
-        this.draw.fillStyle(0x392627,.45).fillEllipse(x,y-2,width,9);
+        this.draw.fillStyle(0x392627,.45).fillEllipse(dropX,y-2,width,9);
         if (this.clock>piece.timer || sprite.y+sprite.height/2>=y) {
-          this.dust.emitParticleAt(x,y,8);
+          this.dust.emitParticleAt(dropX,y,8);
           sound('rock-impact');
-          piece.state=3;
-          sprite.disableBody(true,true);
+          if (decoy) {
+            piece.decoyLanded=true;
+            piece.state=1;
+            piece.timer=this.clock+SECOND_ROCK_WARNING_MS;
+            sprite.disableBody(false,true);
+          } else {
+            piece.state=3;
+            sprite.disableBody(true,true);
+          }
         }
       }
     }
