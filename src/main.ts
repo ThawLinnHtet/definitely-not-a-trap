@@ -49,7 +49,7 @@ const caption = document.querySelector<HTMLElement>('#caption')!;
 const overlay = document.querySelector<HTMLElement>('#overlay')!;
 const menu = document.querySelector<HTMLElement>('#menu')!;
 type Sprite = Phaser.Physics.Arcade.Image;
-type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; warningMs: number; timer: number; direction: number; state: number; decoyLanded?: boolean };
+type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; warningMs: number; timer: number; direction: number; state: number; decoyLanded?: boolean; releasePlate?: { sprite: Phaser.GameObjects.Image; pressed: boolean } };
 type RailPlatform = { sprite: Sprite; left: number; right: number; channel: string; direction: number };
 type PressureSwitch = { sprite: Phaser.GameObjects.Image; rail: RailPlatform; offset: number | null; y: number; pressed: boolean };
 let unlocked = 0;
@@ -498,13 +498,16 @@ class Adventure extends Phaser.Scene {
       return rider.velocity.y>=0 && rider.prev.y+rider.height<=deck.top+4;
     }));
   }
-  private updateRails() {
+  private isPlatePressed(x: number, y: number) {
     const player=this.player.body as Phaser.Physics.Arcade.Body;
+    return Math.abs(player.center.x-x)<14 && Math.abs(player.bottom-y)<4
+      && (player.blocked.down||player.touching.down);
+  }
+  private updateRails() {
     for (const plate of this.pressureSwitches) {
       const {sprite,rail,offset,y}=plate;
       if (offset!==null) sprite.setX(rail.sprite.x+offset);
-      const pressed=Math.abs(player.center.x-sprite.x)<14 && Math.abs(player.bottom-y)<4
-        && (player.blocked.down||player.touching.down);
+      const pressed=this.isPlatePressed(sprite.x,y);
       if (pressed===plate.pressed) continue;
       if (pressed) {
         rail.direction*=-1;
@@ -602,7 +605,7 @@ class Adventure extends Phaser.Scene {
     }
   }
   private spawn(type: Exclude<Kind,'coinBridge'>,x: number,y: number,range=0,id=-1,warningMs=SPIKE_WARNING_MS) {
-    const texture = type==='bridge' ? 'plank' : (type==='bait' || type==='rollingCoin') ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
+    const texture = type==='bridge' ? 'plank' : (type==='bait' || type==='rollingCoin') ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes' || type==='releaseSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
     const sprite = this.track(this.physics.add.image(x,y,texture)).setDepth(4);
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
@@ -614,15 +617,19 @@ class Adventure extends Phaser.Scene {
       body.updateFromGameObject();
       return piece;
     }
-    if (type==='spikes' || type==='jumpSpikes') sprite.setY(y-12).setVisible(false);
+    if (type==='releaseSpikes') {
+      const plate=this.track(this.add.image(x-range,y,'pressure-switch').setOrigin(.5,1).setDepth(5));
+      piece.releasePlate={sprite:plate,pressed:false};
+    }
+    if (type==='spikes' || type==='jumpSpikes' || type==='releaseSpikes') sprite.setY(y-12).setVisible(false);
     else if (type==='falling' || type==='doubleRock' || type==='chase' || type==='boss') sprite.setVisible(false);
     else if (!isCollectible(type) && type!=='bait' && type!=='flyer') sprite.setY(y-sprite.height/2);
     body.updateFromGameObject();
     if (type==='fakeExit') return piece;
     this.colliders.push(this.physics.add.overlap(this.player,sprite,()=>{
       if (this.dead) return;
-      if (type==='spikes' || type==='jumpSpikes') {
-        if (type==='jumpSpikes' && piece.state<2) return;
+      if (type==='spikes' || type==='jumpSpikes' || type==='releaseSpikes') {
+        if (type!=='spikes' && piece.state<2) return;
         this.raiseSpikes(piece);
         this.die(sprite.x);
         return;
@@ -976,11 +983,35 @@ class Adventure extends Phaser.Scene {
       sound(370,.12,580);
     }
   }
+  private tickReleasePlate(piece: Piece) {
+    const plate=piece.releasePlate!;
+    const {x,y}=piece;
+    if (piece.state===0) {
+      const pressed=this.isPlatePressed(plate.sprite.x,y);
+      if (pressed===plate.pressed) return;
+      plate.pressed=pressed;
+      plate.sprite.setY(y+(pressed?2:0));
+      if (pressed) {
+        plate.sprite.setTint(0xffddb0);
+        sound(380,.13,160);
+      } else {
+        plate.sprite.setTint(0xef6551);
+        piece.state=1;
+        piece.timer=this.clock+piece.warningMs;
+        this.say('Stepping off the plate armed the spikes.');
+      }
+    }
+    if (piece.state===1) {
+      this.drawTrapWarning(x,y-1);
+      if (this.clock>=piece.timer) this.raiseSpikes(piece);
+    }
+  }
   private tickPiece(piece: Piece, seconds: number) {
     const {type,sprite,x,y,range} = piece;
     const distance = this.player.x-x;
     if (!sprite.active) return;
     if (type==='rollingCoin') this.tickRollingCoin(piece,seconds);
+    if (type==='releaseSpikes') this.tickReleasePlate(piece);
     if (type==='bridge' && piece.state===1) {
       sprite.setAngle(Math.round(Math.sin(this.clock/23)*3));
       if (this.clock>=piece.timer) {
