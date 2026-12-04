@@ -32,8 +32,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - name: Install Android SDK packages
-        run: sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-37.0 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
       - run: npm ci
       - run: npm run android:sync
       - name: Assemble debug APK
