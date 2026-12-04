@@ -1,0 +1,47 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'index.html'
+      - 'package*.json'
+      - 'public/**'
+      - 'src/**'
+      - 'tsconfig.json'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Install Android SDK packages
+        run: sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Assemble debug APK
+        working-directory: android
+        run: bash gradlew --no-daemon assembleDebug
+      - name: Upload test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: definitely-not-a-trap-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

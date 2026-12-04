@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Definitely Not a Trap!</string>
+    <string name="title_activity_main">Definitely Not a Trap!</string>
+    <string name="package_name">com.thawlinnhtet.definitelynotatrap</string>
+    <string name="custom_url_scheme">com.thawlinnhtet.definitelynotatrap</string>
+</resources>

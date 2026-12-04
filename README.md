@@ -16,3 +16,20 @@ Move with **A / D** or the **arrow keys**. Jump using **Space**, **W**, or **↑
 Open the `.tmj` maps in `src/maps` with Tiled to edit platforms, traps, coins, and narrator triggers. The map's coordinate system matches the game world. Surface rectangles define platforms. The Objects layer uses point objects with a type. The integer `range` sets patrol distance, bridge width, chase length, or moving-platform travel, depending on the object. Spikes can set an integer `warningMs` to change their warning duration. A matching `channel` links a switch to a platform. Set `mounted` to true to place the switch on the moving deck. Narrator points use a string `text` property.
 
 The six backdrops and the eight-pose hero sprite sheet in `public/art` were generated from the approved Easy Peasy concept using ImageGen. The original concept is in `design/easy-peasy-reference.png`.
+
+## Android test build
+
+The Android app includes the six levels and their assets for offline play. Browser and Android progress are stored separately.
+
+Install Node.js 24 or newer, JDK 25, and the [Android SDK command-line tools](https://developer.android.com/tools/sdkmanager). Set ANDROID_HOME to your SDK folder and add the command-line tools to PATH. Then install the SDK packages and build the app.
+
+```powershell
+sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'
+npm ci
+npm run android:sync
+Push-Location android
+.\gradlew.bat assembleDebug
+Pop-Location
+```
+
+The APK is at **android/app/build/outputs/apk/debug/app-debug.apk**. For a cloud build, open **Actions → Android APK** on GitHub and download **definitely-not-a-trap-android** from a successful run. It contains the debug APK for testing on an Android device.

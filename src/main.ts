@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-700.css';
@@ -7,6 +8,8 @@ import { TouchControls } from './touch-controls';
 import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
 import { heroTexture, registerHeroFrames } from './hero-art';
+
+const nativeApp = Capacitor.isNativePlatform();
 
 const W = 836;
 const H = 470;
@@ -214,7 +217,11 @@ class Adventure extends Phaser.Scene {
     });
     const saveCurrentRun=()=>this.persistRun();
     window.addEventListener('pagehide',saveCurrentRun);
-    const saveWhenHidden=()=>{if (document.hidden) saveCurrentRun();};
+    const saveWhenHidden=()=>{
+      if (!document.hidden) return;
+      saveCurrentRun();
+      if (nativeApp && this.canPlay()) this.pauseGame();
+    };
     document.addEventListener('visibilitychange',saveWhenHidden);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
       window.removeEventListener('pagehide',saveCurrentRun);
@@ -1263,7 +1270,7 @@ const game = new Phaser.Game({
 
 const screen = document.querySelector<HTMLElement>('#screen')!;
 screen.addEventListener('click', () => {
-  if (document.fullscreenEnabled && !document.fullscreenElement) {
+  if (!nativeApp && document.fullscreenEnabled && !document.fullscreenElement) {
     void screen.requestFullscreen().catch(() => {
       // Embedded browsers can deny the request; the viewport layout still fills the window.
     });
