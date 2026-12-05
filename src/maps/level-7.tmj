@@ -1,0 +1,486 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "width": 243,
+  "height": 30,
+  "infinite": false,
+  "nextlayerid": 4,
+  "nextobjectid": 35,
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "The Last Exit"
+    },
+    {
+      "name": "tint",
+      "type": "int",
+      "value": 16777215
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Surfaces",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 333,
+          "width": 510,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 2,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 620,
+          "y": 333,
+          "width": 520,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 3,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1250,
+          "y": 324,
+          "width": 590,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 4,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1950,
+          "y": 333,
+          "width": 385,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 5,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2545,
+          "y": 333,
+          "width": 205,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 6,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2940,
+          "y": 333,
+          "width": 180,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 7,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 3320,
+          "y": 333,
+          "width": 555,
+          "height": 36,
+          "type": ""
+        },
+        {
+          "id": 8,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2335,
+          "y": 333,
+          "width": 210,
+          "height": 36,
+          "type": "outboundSurface"
+        },
+        {
+          "id": 9,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2750,
+          "y": 333,
+          "width": 190,
+          "height": 36,
+          "type": "outboundSurface"
+        },
+        {
+          "id": 10,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 3120,
+          "y": 333,
+          "width": 200,
+          "height": 36,
+          "type": "outboundSurface"
+        },
+        {
+          "id": 11,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2400,
+          "y": 282,
+          "width": 90,
+          "height": 22,
+          "type": "returnSurface"
+        },
+        {
+          "id": 12,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2795,
+          "y": 278,
+          "width": 100,
+          "height": 22,
+          "type": "returnSurface"
+        },
+        {
+          "id": 13,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 3170,
+          "y": 286,
+          "width": 102,
+          "height": 22,
+          "type": "returnSurface"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 14,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "start",
+          "x": 68,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "checkpoint",
+          "x": 1385,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "checkpoint",
+          "x": 3336,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "exit",
+          "x": 3550,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "returnExit",
+          "x": 2040,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 325,
+          "y": 304,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 565,
+          "y": 238,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1020,
+          "y": 304,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1195,
+          "y": 236,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 23,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1515,
+          "y": 293,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 24,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1892,
+          "y": 228,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 25,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2170,
+          "y": 304,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 26,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2700,
+          "y": 304,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 27,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3025,
+          "y": 304,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 28,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3220,
+          "y": 253,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 29,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2845,
+          "y": 245,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 30,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2445,
+          "y": 249,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 31,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "falling",
+          "x": 835,
+          "y": 333,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 32,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "releaseSpikes",
+          "x": 1630,
+          "y": 324,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 78
+            },
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 95
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Narrator",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 33,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "caption",
+          "x": 300,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "They put the exit at the end this time. Probably."
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "caption",
+          "x": 3125,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Funny. All the teeth are pointing this way."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": []
+}

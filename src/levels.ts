@@ -13,6 +13,7 @@ interface Level {
   bossShelter?: number;
   falseShortcut?: Surface;
   escapeGate?: { x: number; y: number; triggerX: number };
+  returnRoute?: { exit: number; surfaces: Array<{ surface: Surface; route: 'outbound' | 'return' }> };
   surfaces: Surface[];
   brakeZones: Surface[];
   platforms: Platform[];
@@ -41,6 +42,8 @@ function readMap(source: string): Level {
   const objects = layer('Objects');
   const gate = objects.find(item => item.type === 'escapeGate');
   const terrain = layer('Surfaces');
+  const returnExit = objects.find(item => item.type === 'returnExit');
+  const surface = ({x, y, width}: MapObject): Surface => [x, y, width];
   const shortcut = terrain.find(item => item.type === 'falseShortcut');
   const point = (type: string) => {
     const marker = objects.find(item => item.type === type);
@@ -61,7 +64,16 @@ function readMap(source: string): Level {
     switches: objects.filter(item=>item.type==='switch').map(({x,y,properties})=>({
       x,y,channel:String(property(properties,'channel')),mounted:property(properties,'mounted')===true,
     })),
-    surfaces: terrain.map(({x, y, width}) => [x, y, width]),
+    returnRoute: returnExit && {
+      exit: returnExit.x,
+      surfaces: terrain.flatMap<{ surface: Surface; route: 'outbound' | 'return' }>(item => {
+        if (item.type === 'outboundSurface') return [{ surface: surface(item), route: 'outbound' }];
+        if (item.type === 'returnSurface') return [{ surface: surface(item), route: 'return' }];
+        return [];
+      }),
+    },
+    surfaces: terrain.filter(item => !returnExit ||
+      (item.type !== 'outboundSurface' && item.type !== 'returnSurface')).map(surface),
     brakeZones: objects.filter(item=>item.type==='brakeZone').map(({x,y,width})=>[x,y,width]),
     objects: objects.filter(({type}) => kinds.has(type)).map(item => {
       const warningMs = property(item.properties, 'warningMs');

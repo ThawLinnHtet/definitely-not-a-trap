@@ -35,6 +35,8 @@ const KEYBOARD_JUMP_BUFFER_MS = 128;
 const TOUCH_JUMP_BUFFER_MS = 180;
 const GATE_DROP_MS = 690;
 const GATE_SPEED = 300;
+const RETURN_SHUTTER_DELAY_MS = 680;
+const RETURN_SHUTTER_SPEED = 190;
 const SHORTCUT_BELT_SPEED = 175;
 function levelLabel(index: number) {
   return `Level ${index + 1}`;
@@ -65,6 +67,10 @@ try {
   }
   muted = stored.muted === true;
 } catch { /* Storage can be unavailable in private contexts. */ }
+
+readRecords().forEach((record,index) => {
+  if (record) unlocked=Math.max(unlocked,Math.min(index+1,levels.length-1));
+});
 
 function saveProgress() {
   try { localStorage.setItem(saveKey, JSON.stringify({ unlocked, muted })); }
@@ -150,6 +156,13 @@ class Adventure extends Phaser.Scene {
   private finishOpen = false;
   private shortcutRevealed = false;
   private escapeGate?: { x: number; startedAt?: number };
+  private returnShutter?: { x: number; startedAt: number };
+  private returnFlag?: Phaser.GameObjects.Image;
+  private routePlatforms: Array<{
+    floor: Phaser.Physics.Arcade.Image;
+    art: Phaser.GameObjects.Graphics;
+    route: 'outbound' | 'return';
+  }> = [];
   private lastGround = -1000;
   private jumpBufferedUntil = 0;
   private stride = 0;
@@ -331,6 +344,9 @@ class Adventure extends Phaser.Scene {
     this.dead = false;
     this.finishOpen = false;
     this.shortcutRevealed=false;
+    this.returnShutter=undefined;
+    this.returnFlag=undefined;
+    this.routePlatforms=[];
     this.escapeGate = map.escapeGate && { x: map.escapeGate.x };
     this.lastGround = -1000;
     this.jumpBufferedUntil = 0;
@@ -351,8 +367,9 @@ class Adventure extends Phaser.Scene {
     livesScreen.hidden=true;
     this.cameras.main.setScroll(0,0);
     this.draw.clear();
-    const scenery=index===5 ? this.add.image(0,0,'clockworks') : this.add.image(0,0,'worlds',`world-${index || 1}`);
+    const scenery=index>=5 ? this.add.image(0,0,'clockworks') : this.add.image(0,0,'worlds',`world-${index || 1}`);
     this.scenery=this.track(scenery.setOrigin(0).setScrollFactor(0).setDepth(-6));
+    if (map.returnRoute) this.scenery.setTint(0xbac7e7);
     this.openingScenery=index===0 ? this.makeOpeningScenery() : undefined;
     this.terrain = this.physics.add.staticGroup();
     for (const [x,y,w] of map.surfaces) {
@@ -391,6 +408,19 @@ class Adventure extends Phaser.Scene {
         stroke:'#392832',strokeThickness:3,
       }).setOrigin(0,1).setDepth(3));
     }
+    for (const {surface:[x,y,width],route} of map.returnRoute?.surfaces ?? []) {
+      const floor=this.terrain.create(x+width/2,y+11,'body') as Phaser.Physics.Arcade.Image;
+      floor.setDisplaySize(width,22).setVisible(false).refreshBody();
+      floor.body!.enable=route==='outbound';
+      const art=this.paintTerrain(x,y,width).setVisible(route==='outbound');
+      if (route==='outbound') {
+        art.fillStyle(0xb17c73,.75);
+        for (let offset=14;offset<width-10;offset+=24) {
+          art.fillTriangle(x+offset-7,y+12,x+offset,y+8,x+offset,y+16);
+        }
+      }
+      this.routePlatforms.push({floor,art,route});
+    }
     const spawnX = this.checkpoint ?? map.start;
     this.player = this.track(this.physics.add.image(spawnX,this.groundAt(spawnX)-28,'body'))
       .setVisible(false).setMaxVelocity(248,720);
@@ -423,6 +453,11 @@ class Adventure extends Phaser.Scene {
     });
     this.exitFlag=this.track(this.add.image(map.exit,this.groundAt(map.exit),'exit').setOrigin(.5,1).setDepth(4));
     this.exitFlag.setVisible(this.gatekeeperDefeated || !map.objects.some(([type])=>type==='boss'));
+    if (map.returnRoute) {
+      const x=map.returnRoute.exit;
+      this.returnFlag=this.track(this.add.image(x,this.groundAt(x),'exit')
+        .setOrigin(.5,1).setDepth(4).setTint(0xb4ffca).setVisible(false));
+    }
     this.updateEscapeGate(0);
     if (index===0) {
       this.landingArt.push(...this.pieces.filter(piece=>piece.x>594 && piece.x<W && piece.type!=='bridge')
@@ -583,6 +618,7 @@ class Adventure extends Phaser.Scene {
       [0x49302d,0x744d3c,0xa16a48,0xd59a65,0x8a573c,0xd49965],
       [0x35292d,0x56404a,0x76545a,0xae7c75,0x684b53,0xaa7971],
       [0x272b39,0x414756,0x60656d,0x939287,0x7d6457,0xc39563],
+      [0x262639,0x42405b,0x65617b,0x9591ab,0x775153,0xd7a275],
     ];
     const [shadow,stone,mid,light,rim,edge]=palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
@@ -610,6 +646,7 @@ class Adventure extends Phaser.Scene {
       graphics.fillStyle(rim).fillRect(x+offset,y+6,pattern.between(3,7),pattern.between(2,6));
       graphics.fillStyle(light,.72).fillRect(x+offset-2,y+2,3,2);
     }
+    return graphics;
   }
   private spawn(type: Exclude<Kind,'coinBridge'>,x: number,y: number,range=0,id=-1,warningMs=SPIKE_WARNING_MS) {
     const texture = type==='bridge' ? 'plank' : (type==='bait' || type==='rollingCoin') ? 'coin' : (type==='falling' || type==='doubleRock') ? 'rock' : (type==='spikes' || type==='jumpSpikes' || type==='releaseSpikes') ? 'spike' : type==='fakeExit' ? 'exit' : type;
@@ -937,6 +974,44 @@ class Adventure extends Phaser.Scene {
 
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
   }
+  private updateReturnRoute(seconds: number) {
+    const map=levels[this.index];
+    const route=map.returnRoute;
+    if (!route) return;
+    const body=this.player.body as Phaser.Physics.Arcade.Body;
+    if (!this.returnShutter) {
+      if (body.center.x<map.exit-18 || body.bottom<this.groundAt(map.exit)-30) return;
+      this.returnShutter={x:Math.max(map.exit+175,body.right+135),startedAt:this.clock};
+      this.exitFlag.setVisible(false);
+      this.returnFlag?.setVisible(true);
+      for (const {floor,art,route:direction} of this.routePlatforms) {
+        floor.body!.enable=direction==='return';
+        art.setVisible(direction==='return');
+      }
+      this.cameras.main.shake(210,.004);
+      this.say('Wrong exit. Jump left to the green flag!');
+      sound('bridge-snap');
+    }
+
+    const shutter=this.returnShutter;
+    const drop=Phaser.Math.Clamp((this.clock-shutter.startedAt)/RETURN_SHUTTER_DELAY_MS,0,1);
+    if (drop===1) shutter.x-=RETURN_SHUTTER_SPEED*seconds;
+    const x=Math.round(shutter.x);
+    const height=Math.round((H+80)*drop);
+    this.draw.fillStyle(0x442a37).fillRect(x-11,-40,24,height);
+    this.draw.fillStyle(0xb46b54).fillRect(x-9,-40,5,height);
+    this.draw.fillStyle(0xf2c06e).fillRect(x-7,-40,2,height);
+    for (let y=10;y<height-45;y+=28) {
+      this.draw.fillStyle(0xe79b62).fillTriangle(x-10,y-8,x-24,y,x-10,y+8);
+    }
+    if (drop===1 && body.right>=shutter.x-24) {
+      this.die(shutter.x);
+      return;
+    }
+
+    const ground=this.groundAt(route.exit);
+    if (Math.abs(body.center.x-route.exit)<34 && body.bottom>=ground-27 && body.bottom<=ground+4) this.win();
+  }
   private moveGatekeeperThroughShelter(piece: Piece, seconds: number) {
     const shelter=levels[this.index].bossShelter!;
     const {sprite}=piece;
@@ -1241,7 +1316,8 @@ class Adventure extends Phaser.Scene {
     this.pieces.forEach(piece=>this.tickPiece(piece,seconds));
     this.updateRails();
     this.updateEscapeGate(seconds);
-    if (this.dead) return;
+    this.updateReturnRoute(seconds);
+    if (this.dead || this.finishOpen) return;
     const boss=this.pieces.find(piece=>piece.type==='boss');
     if (boss?.sprite.active && boss.sprite.visible) {
       const x=Math.round(boss.sprite.x)-15;
@@ -1251,7 +1327,7 @@ class Adventure extends Phaser.Scene {
         this.draw.fillStyle(i<GATEKEEPER_STOMPS-boss.state?0xffce7a:0x73525b).fillRect(x+i*11,y,8,6);
       }
     }
-    if (this.player.x>=map.exit-12 && this.player.y>215 && (!boss||!boss.sprite.active)) this.win();
+    if (!map.returnRoute && this.player.x>=map.exit-12 && this.player.y>215 && (!boss||!boss.sprite.active)) this.win();
   }
 }
 
