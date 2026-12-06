@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import './style.css';
-import { isCollectible, levels, type Kind } from './levels';
+import { isCollectible, levels, levelsFor, type Difficulty, type Kind } from './levels';
 import { TouchControls } from './touch-controls';
 import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
@@ -68,9 +68,12 @@ try {
   muted = stored.muted === true;
 } catch { /* Storage can be unavailable in private contexts. */ }
 
-readRecords().forEach((record,index) => {
-  if (record) unlocked=Math.max(unlocked,Math.min(index+1,levels.length-1));
-});
+const difficulties: readonly Difficulty[] = ['easy','hard'];
+for (const difficulty of difficulties) {
+  readRecords(difficulty).forEach((record,index) => {
+    if (record) unlocked=Math.max(unlocked,Math.min(index+1,levels.length-1));
+  });
+}
 
 function saveProgress() {
   try { localStorage.setItem(saveKey, JSON.stringify({ unlocked, muted })); }
@@ -138,6 +141,9 @@ function closeMenu() {
 
 class Adventure extends Phaser.Scene {
   private index = 0;
+  private difficulty: Difficulty = 'easy';
+  private get map() { return levelsFor(this.difficulty)[this.index]; }
+  private get hard() { return this.difficulty==='hard'; }
   private checkpoint?: number;
   private runId?: string;
   private runMilliseconds = 0;
@@ -330,7 +336,7 @@ class Adventure extends Phaser.Scene {
     this.gatekeeperRetreat=undefined;
     this.touch.clear();
     this.index = index;
-    const map = levels[index];
+    const map = this.map;
     for (const collider of this.colliders) collider.destroy();
     this.colliders = [];
     this.railPlatforms=[];
@@ -362,7 +368,7 @@ class Adventure extends Phaser.Scene {
     checkpointStatus.textContent='';
     this.scaleCamera = 0;
     caption.textContent = '';
-    label.textContent = levelLabel(index);
+    label.textContent = levelLabel(index)+(this.hard ? " · Hard" : "");
     this.syncCoinCount();
     livesScreen.hidden=true;
     this.cameras.main.setScroll(0,0);
@@ -476,12 +482,12 @@ class Adventure extends Phaser.Scene {
     if (this.paused) this.physics.pause(); else this.physics.resume();
   }
   private groundAt(x: number) {
-    return Math.max(...levels[this.index].surfaces.filter(([left,,width])=>x>=left && x<left+width)
+    return Math.max(...this.map.surfaces.filter(([left,,width])=>x>=left && x<left+width)
       .map(([,y])=>y));
   }
   private scrollTarget(x: number) {
     const lookAhead=this.index===0 ? 424+281*(1-Phaser.Math.Clamp((x-705)/450,0,1)) : 424;
-    return Phaser.Math.Clamp(x-lookAhead,0,Math.max(0,levels[this.index].exit+82-W));
+    return Phaser.Math.Clamp(x-lookAhead,0,Math.max(0,this.map.exit+82-W));
   }
   private positionCamera() {
     const camera=this.cameras.main;
@@ -501,7 +507,7 @@ class Adventure extends Phaser.Scene {
     const skyRoom=Math.min(Math.max(0,viewHeight-H)/2,H*.14);
     camera.setZoom(zoom).setScroll(centerX-width/2,(H-height)/2-skyRoom);
 
-    const panDistance=Math.max(W,levels[this.index].exit+82-W);
+    const panDistance=Math.max(W,this.map.exit+82-W);
     this.fitScenery(this.scenery,width,height,viewWidth,viewHeight,
       100*Phaser.Math.Clamp(this.scaleCamera/panDistance,0,1),100);
     const openingAlpha=1-Phaser.Math.Clamp(this.scaleCamera/360,0,1);
@@ -590,7 +596,7 @@ class Adventure extends Phaser.Scene {
       this.colliders.push(this.physics.add.collider(this.player,plank.sprite,()=>{
         if (!coinTriggered && plank.state===0) {
           plank.state=1;
-          plank.timer=this.clock+590;
+          plank.timer=this.clock+(this.hard ? 390 : 590);
           sound(112,.09,80);
         }
       },()=>plank.state<2));
@@ -698,9 +704,9 @@ class Adventure extends Phaser.Scene {
           sound(690,.12,990);
         } else if (piece.state===0) {
           piece.state=1;
-          piece.timer=this.clock+BAIT_WARNING_MS;
+          piece.timer=this.clock+(this.hard ? 72 : BAIT_WARNING_MS);
           sprite.setTexture('spike').setY(y+15).setTint(0xffbe77);
-          body.setSize(37,22,true).updateFromGameObject();
+          body.setSize(this.hard ? 48 : 37,22,true).updateFromGameObject();
           this.coinSpark.emitParticleAt(sprite.x,y,5);
           sound(165,.18,105);
         } else if (piece.state===2) this.die(sprite.x);
@@ -727,7 +733,7 @@ class Adventure extends Phaser.Scene {
             this.exitFlag.setVisible(true);
             this.say('Gatekeeper defeated. The real exit is ahead.');
           }
-        } else if (piece.state===GATEKEEPER_STOMPS-1 && levels[this.index].bossShelter!==undefined) {
+        } else if (piece.state===GATEKEEPER_STOMPS-1 && this.map.bossShelter!==undefined) {
           this.gatekeeperRetreat='entering';
           sprite.setAlpha(.68);
           this.say('The gatekeeper is taking cover. Wait for it to come out.');
@@ -837,7 +843,7 @@ class Adventure extends Phaser.Scene {
     writeRun({
       id:this.runId,index:this.index,checkpoint:this.checkpoint,lives:this.lives,
       coins:[...this.collected],bossHits,timeMs:Math.round(this.runMilliseconds),deaths:this.runDeaths,
-    },replace);
+    },replace,this.difficulty);
   }
   private start(index: number, freshRun = true, restored?: SavedRun) {
     this.onTitle = false;
@@ -862,28 +868,36 @@ class Adventure extends Phaser.Scene {
     this.paused = true;
     hud.hidden = true;
     this.physics.pause();
-    const saved=readRun();
     showMenu('Definitely Not a Trap!', 'The easiest game you’ll never finish.', [
-      {title:saved ? (saved.checkpoint===undefined?'Resume '+levelLabel(saved.index):'Continue from Checkpoint') :
-        (this.started?'Continue':unlocked>0?'Continue Adventure':'Start Adventure'),run:()=>{
-        if (saved) this.start(saved.index,false,saved);
-        else if (this.started) this.resumeGame();
-        else this.start(unlocked);
-      }},
-      {title:'Level Select',run:()=>this.select()},
+      {title:'Easy Mode',run:()=>this.chooseMode('easy')},
+      {title:'Hard Mode',run:()=>this.chooseMode('hard')},
       {title:muted?'Sound Off':'Sound On',run:()=>{ muted=!muted; saveProgress(); this.title(); }},
+    ]);
+  }
+  private chooseMode(difficulty: Difficulty) {
+    this.difficulty=difficulty;
+    const saved=readRun(difficulty);
+    const startIndex=this.hard
+      ? readRecords(difficulty).reduce((next,record,index) =>
+          record ? Math.min(index+1,levelsFor(difficulty).length-1) : next,0)
+      : unlocked;
+    showMenu(this.hard?'Hard Mode':'Easy Mode',this.hard?'More traps. Fewer checkpoints.':'',[
+      {title:saved ? (saved.checkpoint===undefined?'Resume '+levelLabel(saved.index):'Continue from Checkpoint') :
+        (startIndex>0?'Continue Adventure':'Start Adventure'),run:()=>saved ? this.start(saved.index,false,saved) : this.start(startIndex)},
+      {title:'Level Select',run:()=>this.select()},
+      {title:'Back',run:()=>this.title()},
     ]);
   }
   private select() {
     const instructions=this.touch.enabled ? 'Use the side arrows to move and the up arrow to jump.' : 'Arrow keys or A / D to move. Space, W or ↑ to jump.';
-    const records=readRecords();
-    showMenu('Level Select',instructions, [
-      ...levels.map((_,index)=>{
+    const records=readRecords(this.difficulty);
+    showMenu(this.hard?'Hard Level Select':'Level Select',instructions, [
+      ...levelsFor(this.difficulty).map((_,index)=>{
         const best=records[index];
         return {title:levelLabel(index),run:()=>this.start(index),disabled:index>unlocked,
           record:best ? 'Best '+formatTime(best.timeMs)+' · Fewest deaths '+best.deaths : undefined};
       }),
-      {title:'Back',run:()=>this.title()},
+      {title:'Back',run:()=>this.chooseMode(this.difficulty)},
     ]);
   }
   private canPlay() {
@@ -916,18 +930,19 @@ class Adventure extends Phaser.Scene {
     this.started=false;
     this.physics.pause();
     const timeMs=Math.round(this.runMilliseconds);
-    const best=recordClear(this.index,timeMs,this.runDeaths);
-    finishRun(this.runId);
-    const last = this.index===levels.length-1;
+    const best=recordClear(this.index,timeMs,this.runDeaths,this.difficulty);
+    finishRun(this.runId,this.difficulty);
+    const complete = this.index===levels.length-1;
+    const hasNext = this.index+1<levelsFor(this.difficulty).length;
     unlocked = Math.max(unlocked,Math.min(this.index+1,levels.length-1));
     saveProgress();
-    if (this.index===4 && !last) {
+    if (this.index===4 && hasNext) {
       this.start(this.index+1,false);
       return;
     }
     sound(550,.24,880);
-    showMenu(last?'Adventure Complete':`${levelLabel(this.index)} Clear`,`Coins ${this.collected.size} · Time ${formatTime(timeMs)} · Deaths ${this.runDeaths}\nBest ${formatTime(best.timeMs)} · Fewest deaths ${best.deaths}`,[
-      {title:last?'Level Select':'Next Level',run:()=>last?this.select():this.start(this.index+1,false)},
+    showMenu(complete?'Adventure Complete':`${levelLabel(this.index)} Clear`,`Coins ${this.collected.size} · Time ${formatTime(timeMs)} · Deaths ${this.runDeaths}\nBest ${formatTime(best.timeMs)} · Fewest deaths ${best.deaths}`,[
+      {title:hasNext?'Next Level':'Level Select',run:()=>hasNext?this.start(this.index+1,false):this.select()},
       {title:'Play Again',run:()=>this.start(this.index,false)},
       {title:'Main Menu',run:()=>this.title()},
     ]);
@@ -943,7 +958,7 @@ class Adventure extends Phaser.Scene {
     this.draw.fillStyle(0xffd28e,.9).fillRect(x-3,y-11,6,8);
   }
   private updateEscapeGate(seconds: number) {
-    const marker=levels[this.index].escapeGate;
+    const marker=this.map.escapeGate;
     const gate=this.escapeGate;
     if (!marker || !gate) return;
     const body=this.player.body as Phaser.Physics.Arcade.Body;
@@ -975,7 +990,7 @@ class Adventure extends Phaser.Scene {
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
   }
   private updateReturnRoute(seconds: number) {
-    const map=levels[this.index];
+    const map=this.map;
     const route=map.returnRoute;
     if (!route) return;
     const body=this.player.body as Phaser.Physics.Arcade.Body;
@@ -1013,7 +1028,7 @@ class Adventure extends Phaser.Scene {
     if (Math.abs(body.center.x-route.exit)<34 && body.bottom>=ground-27 && body.bottom<=ground+4) this.win();
   }
   private moveGatekeeperThroughShelter(piece: Piece, seconds: number) {
-    const shelter=levels[this.index].bossShelter!;
+    const shelter=this.map.bossShelter!;
     const {sprite}=piece;
     if (this.gatekeeperRetreat==='sheltered') {
       if (this.clock>=piece.timer) this.gatekeeperRetreat='returning';
@@ -1137,7 +1152,8 @@ class Adventure extends Phaser.Scene {
       const triggerRange=decoy ? DOUBLE_ROCK_TRIGGER_RANGE : ROCK_TRIGGER_RANGE;
       if (piece.state===0 && Math.abs(distance)<=triggerRange) {
         piece.state=1;
-        piece.timer=this.clock+(decoy ? DECOY_ROCK_WARNING_MS : ROCK_WARNING_MS);
+        const warning=decoy ? DECOY_ROCK_WARNING_MS : ROCK_WARNING_MS;
+        piece.timer=this.clock+(this.hard ? Math.round(warning*.78) : warning);
         sound('rock-warning');
       }
       if (piece.state===1) {
@@ -1213,7 +1229,7 @@ class Adventure extends Phaser.Scene {
       const boss = this.pieces.find(item=>item.type==='boss');
       if (boss) {
         boss.sprite.setPosition(boss.x,boss.y-boss.sprite.height/2).setVisible(true);
-        if (boss.state===GATEKEEPER_STOMPS-1 && levels[this.index].bossShelter!==undefined) {
+        if (boss.state===GATEKEEPER_STOMPS-1 && this.map.bossShelter!==undefined) {
           this.gatekeeperRetreat='entering';
           boss.sprite.setAlpha(.68);
           this.say('Two stomps saved. Wait for the gatekeeper to come out.');
@@ -1268,7 +1284,7 @@ class Adventure extends Phaser.Scene {
     const speed=body.velocity.x;
     const reversing=direction!==0 && Math.sign(speed)!==direction;
     const acceleration=floor ? (direction ? reversing ? 3250 : 2360 : 3100) : direction ? 1390 : 265;
-    const shortcut=levels[this.index].falseShortcut;
+    const shortcut=this.map.falseShortcut;
     const onBelt=!launched && floor && shortcut!==undefined &&
       body.right>shortcut[0] && body.left<shortcut[0]+shortcut[2] && Math.abs(body.bottom-shortcut[1])<=3;
     if (onBelt && !this.shortcutRevealed) {
@@ -1286,7 +1302,7 @@ class Adventure extends Phaser.Scene {
     if (this.player.x<14) this.player.setX(14).setVelocityX(0);
     this.syncHero(seconds,this.wasGrounded);
     if (this.player.y>H+46) { this.die(); return; }
-    const map=levels[this.index];
+    const map=this.map;
     this.scaleCamera=Phaser.Math.Linear(this.scaleCamera,this.scrollTarget(this.player.x),Math.min(1,seconds*8));
     this.positionCamera();
     if (floor) {

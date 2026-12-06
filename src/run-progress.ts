@@ -1,7 +1,9 @@
-import { isCollectible, levels } from './levels';
+import { isCollectible, levelsFor, type Difficulty } from './levels';
 
 const RUN_KEY = 'definitely-not-a-trap-checkpoint';
 const RECORDS_KEY = 'definitely-not-a-trap-records';
+
+const modeKey = (key: string, difficulty: Difficulty) => difficulty === 'hard' ? key + '-hard' : key;
 
 export type SavedRun = {
   id: string;
@@ -30,8 +32,9 @@ function nonnegativeInteger(value: unknown): value is number {
   return typeof value==='number' && Number.isSafeInteger(value) && value>=0;
 }
 
-export function readRun(): SavedRun | undefined {
-  const saved=read<SavedRun>(RUN_KEY);
+export function readRun(difficulty: Difficulty = 'easy'): SavedRun | undefined {
+  const levels=levelsFor(difficulty);
+  const saved=read<SavedRun>(modeKey(RUN_KEY,difficulty));
   if (!saved || typeof saved.id!=='string' || !nonnegativeInteger(saved.index) || !levels[saved.index]) return;
   const level=levels[saved.index];
   if (saved.checkpoint!==undefined && !level.checkpoints.includes(saved.checkpoint)) return;
@@ -43,33 +46,33 @@ export function readRun(): SavedRun | undefined {
   return saved;
 }
 
-export function writeRun(run: SavedRun, replace=false) {
-  if (replace || readRun()?.id===run.id) write(RUN_KEY,run);
+export function writeRun(run: SavedRun, replace=false, difficulty: Difficulty = 'easy') {
+  if (replace || readRun(difficulty)?.id===run.id) write(modeKey(RUN_KEY,difficulty),run);
 }
 
-export function finishRun(id: string | undefined) {
-  if (id===undefined || readRun()?.id!==id) return;
-  try { localStorage.removeItem(RUN_KEY); }
+export function finishRun(id: string | undefined, difficulty: Difficulty = 'easy') {
+  if (id===undefined || readRun(difficulty)?.id!==id) return;
+  try { localStorage.removeItem(modeKey(RUN_KEY,difficulty)); }
   catch { /* Storage may be unavailable. */ }
 }
 
-export function readRecords() {
-  const stored=read<Array<LevelRecord | null>>(RECORDS_KEY);
-  return levels.map((_,index)=>{
+export function readRecords(difficulty: Difficulty = 'easy') {
+  const stored=read<Array<LevelRecord | null>>(modeKey(RECORDS_KEY,difficulty));
+  return levelsFor(difficulty).map((_,index)=>{
     const best=Array.isArray(stored)?stored[index]:undefined;
     return best && nonnegativeInteger(best.timeMs) && nonnegativeInteger(best.deaths) ? best : null;
   });
 }
 
-export function recordClear(index: number, timeMs: number, deaths: number) {
-  const records=readRecords();
+export function recordClear(index: number, timeMs: number, deaths: number, difficulty: Difficulty = 'easy') {
+  const records=readRecords(difficulty);
   const previous=records[index];
   const best={
     timeMs:Math.min(timeMs,previous?.timeMs ?? timeMs),
     deaths:Math.min(deaths,previous?.deaths ?? deaths),
   };
   records[index]=best;
-  write(RECORDS_KEY,records);
+  write(modeKey(RECORDS_KEY,difficulty),records);
   return best;
 }
 

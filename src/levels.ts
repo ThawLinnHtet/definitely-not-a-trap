@@ -1,6 +1,9 @@
+import { hardLayouts } from './hard-layouts';
+
+export type Difficulty = 'easy' | 'hard';
 export type Surface = readonly [x: number, y: number, width: number];
 export type Kind = 'bridge' | 'coinBridge' | 'bait' | 'spikes' | 'jumpSpikes' | 'releaseSpikes' | 'falling' | 'doubleRock' | 'chase' | 'enemy' | 'hopper' | 'flyer' | 'coin' | 'rollingCoin' | 'fakeExit' | 'boss';
-type ObjectData = readonly [kind: Kind, x: number, y: number, range?: number, warningMs?: number];
+export type ObjectData = readonly [kind: Kind, x: number, y: number, range?: number, warningMs?: number];
 
 type Platform = { x: number; y: number; travel: number; channel: string };
 type Switch = { x: number; y: number; channel: string; mounted: boolean };
@@ -85,3 +88,24 @@ function readMap(source: string): Level {
 }
 
 export const levels = Object.keys(files).sort().map(file => readMap(files[file]));
+
+const hardLevels = hardLayouts.map((layout, index): Level => {
+  const level = levels[index];
+  return {
+    ...level,
+    checkpoints: [...layout.checkpoints],
+    objects: [
+      ...level.objects.map((object): ObjectData => {
+        const [kind, x, y, range, warningMs] = object;
+        if (kind === 'coin' && layout.baitCoins.includes(x)) return ['bait', x, y];
+        if (warningMs !== undefined) return [kind, x, y, range, Math.max(64, Math.round(warningMs * .68))];
+        return object;
+      }),
+      ...layout.traps,
+    ],
+  };
+});
+
+export function levelsFor(difficulty: Difficulty) {
+  return difficulty === 'hard' ? hardLevels : levels;
+}
