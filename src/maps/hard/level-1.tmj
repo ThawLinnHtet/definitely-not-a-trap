@@ -10,7 +10,7 @@
   "height": 30,
   "infinite": false,
   "nextlayerid": 4,
-  "nextobjectid": 80,
+  "nextobjectid": 83,
   "properties": [
     {
       "name": "name",
@@ -353,9 +353,9 @@
           "rotation": 0,
           "visible": true,
           "type": "vanishingSurface",
-          "x": 699,
-          "y": 352,
-          "width": 47,
+          "x": 1248,
+          "y": 264,
+          "width": 74,
           "height": 19
         },
         {
@@ -364,9 +364,9 @@
           "rotation": 0,
           "visible": true,
           "type": "vanishingSurface",
-          "x": 3440,
-          "y": 299,
-          "width": 48,
+          "x": 2861,
+          "y": 316,
+          "width": 76,
           "height": 19
         },
         {
@@ -376,8 +376,8 @@
           "visible": true,
           "type": "vanishingSurface",
           "x": 6200,
-          "y": 296,
-          "width": 55,
+          "y": 301,
+          "width": 63,
           "height": 19
         }
       ]
@@ -980,6 +980,42 @@
           "type": "coin",
           "x": 6710,
           "y": 307,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 80,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1285,
+          "y": 235,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 81,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2899,
+          "y": 287,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 82,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 6232,
+          "y": 272,
           "point": true,
           "width": 0,
           "height": 0
