@@ -1,0 +1,1020 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "width": 429,
+  "height": 30,
+  "infinite": false,
+  "nextlayerid": 4,
+  "nextobjectid": 77,
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "The Flooded Foundry"
+    },
+    {
+      "name": "tint",
+      "type": "int",
+      "value": 16777215
+    },
+    {
+      "name": "backdrop",
+      "type": "string",
+      "value": "foundry"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Surfaces",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 0,
+          "y": 344,
+          "width": 420,
+          "height": 36
+        },
+        {
+          "id": 2,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 470,
+          "y": 263,
+          "width": 120,
+          "height": 22
+        },
+        {
+          "id": 3,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 510,
+          "y": 374,
+          "width": 180,
+          "height": 36
+        },
+        {
+          "id": 4,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 640,
+          "y": 222,
+          "width": 100,
+          "height": 14
+        },
+        {
+          "id": 5,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 760,
+          "y": 330,
+          "width": 235,
+          "height": 36
+        },
+        {
+          "id": 6,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 810,
+          "y": 260,
+          "width": 108,
+          "height": 22
+        },
+        {
+          "id": 7,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 1090,
+          "y": 296,
+          "width": 125,
+          "height": 22
+        },
+        {
+          "id": 8,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 1330,
+          "y": 246,
+          "width": 112,
+          "height": 14
+        },
+        {
+          "id": 9,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 1556,
+          "y": 311,
+          "width": 193,
+          "height": 36
+        },
+        {
+          "id": 10,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 1855,
+          "y": 353,
+          "width": 290,
+          "height": 36
+        },
+        {
+          "id": 11,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 2200,
+          "y": 296,
+          "width": 126,
+          "height": 22
+        },
+        {
+          "id": 12,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 2450,
+          "y": 322,
+          "width": 115,
+          "height": 36
+        },
+        {
+          "id": 13,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 2675,
+          "y": 294,
+          "width": 168,
+          "height": 22
+        },
+        {
+          "id": 14,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 2972,
+          "y": 340,
+          "width": 175,
+          "height": 36
+        },
+        {
+          "id": 15,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 3280,
+          "y": 278,
+          "width": 136,
+          "height": 22
+        },
+        {
+          "id": 16,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 3300,
+          "y": 391,
+          "width": 105,
+          "height": 36
+        },
+        {
+          "id": 17,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 3470,
+          "y": 348,
+          "width": 135,
+          "height": 36
+        },
+        {
+          "id": 18,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 3495,
+          "y": 229,
+          "width": 106,
+          "height": 14
+        },
+        {
+          "id": 19,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 3735,
+          "y": 305,
+          "width": 196,
+          "height": 36
+        },
+        {
+          "id": 20,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 4058,
+          "y": 338,
+          "width": 325,
+          "height": 36
+        },
+        {
+          "id": 21,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 4460,
+          "y": 290,
+          "width": 140,
+          "height": 22
+        },
+        {
+          "id": 22,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 4910,
+          "y": 310,
+          "width": 205,
+          "height": 36
+        },
+        {
+          "id": 23,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 5215,
+          "y": 273,
+          "width": 103,
+          "height": 22
+        },
+        {
+          "id": 24,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 5442,
+          "y": 226,
+          "width": 105,
+          "height": 14
+        },
+        {
+          "id": 25,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 5665,
+          "y": 285,
+          "width": 195,
+          "height": 22
+        },
+        {
+          "id": 26,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 6004,
+          "y": 332,
+          "width": 180,
+          "height": 36
+        },
+        {
+          "id": 27,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 6290,
+          "y": 290,
+          "width": 110,
+          "height": 22
+        },
+        {
+          "id": 28,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "",
+          "x": 6520,
+          "y": 337,
+          "width": 330,
+          "height": 36
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 29,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "start",
+          "x": 56,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 30,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "checkpoint",
+          "x": 1910,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 31,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "checkpoint",
+          "x": 4135,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 32,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "exit",
+          "x": 6760,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 33,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 527,
+          "y": 234,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 34,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 599,
+          "y": 344,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 35,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 1416,
+          "y": 217,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 36,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 2270,
+          "y": 269,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 37,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 3533,
+          "y": 317,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 38,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 4992,
+          "y": 281,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 39,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 5516,
+          "y": 196,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 40,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "bait",
+          "x": 6640,
+          "y": 309,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 41,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "falling",
+          "x": 900,
+          "y": 330,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 42,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "jumpSpikes",
+          "x": 1665,
+          "y": 311,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 115
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "doubleRock",
+          "x": 2800,
+          "y": 294,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 44,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "releaseSpikes",
+          "x": 3882,
+          "y": 305,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 83
+            },
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 96
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "platform",
+          "x": 4610,
+          "y": 307,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 294
+            },
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "foundry"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "switch",
+          "x": 4505,
+          "y": 290,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "channel",
+              "type": "string",
+              "value": "foundry"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "jumpSpikes",
+          "x": 6110,
+          "y": 332,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 92
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 223,
+          "y": 315,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 49,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 384,
+          "y": 315,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 50,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 698,
+          "y": 191,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 51,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 798,
+          "y": 303,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 52,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 856,
+          "y": 227,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 53,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1148,
+          "y": 264,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 54,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1280,
+          "y": 202,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 55,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 1600,
+          "y": 281,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 56,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2008,
+          "y": 325,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 57,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2144,
+          "y": 245,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 58,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2488,
+          "y": 292,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 59,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 2705,
+          "y": 263,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 60,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3049,
+          "y": 306,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 61,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3333,
+          "y": 250,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 62,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3558,
+          "y": 200,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 63,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 3795,
+          "y": 275,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 64,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 4230,
+          "y": 308,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 65,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 4536,
+          "y": 258,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 66,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 4840,
+          "y": 261,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 67,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 5024,
+          "y": 281,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 68,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 5267,
+          "y": 240,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 69,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 5730,
+          "y": 255,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 70,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 5785,
+          "y": 252,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 71,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 6060,
+          "y": 300,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 72,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 6350,
+          "y": 260,
+          "point": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 73,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "coin",
+          "x": 6710,
+          "y": 307,
+          "point": true,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Narrator",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 74,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "caption",
+          "x": 200,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Two routes into the foundry. Watch what the coins are asking you to do."
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "caption",
+          "x": 3240,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "The high way cuts across. The low way has its own surprises."
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "caption",
+          "x": 4310,
+          "y": 0,
+          "point": true,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Watch the moving deck. The brass plate reverses it."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": []
+}

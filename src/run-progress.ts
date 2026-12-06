@@ -3,7 +3,7 @@ import { isCollectible, levelsFor, type Difficulty } from './levels';
 const RUN_KEY = 'definitely-not-a-trap-checkpoint';
 const RECORDS_KEY = 'definitely-not-a-trap-records';
 
-const modeKey = (key: string, difficulty: Difficulty) => difficulty === 'hard' ? key + '-hard' : key;
+const modeKey = (key: string, difficulty: Difficulty) => difficulty === 'hard' ? key + '-hard-v2' : key;
 
 export type SavedRun = {
   id: string;

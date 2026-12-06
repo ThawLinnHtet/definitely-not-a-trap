@@ -1,6 +1,6 @@
 # Definitely Not a Trap!
 
-A browser platformer built with Phaser, TypeScript, and Vite. Play through seven Adventure Mode levels, each with its own traps and checkpoints. Choose Easy for the seven original courses. Hard Level 1 adds more bait traps and longer distances between checkpoints. Level unlocks are shared. Checkpoint saves and records are stored separately for each mode.
+A browser platformer built with Phaser, TypeScript, and Vite. Play through seven Adventure Mode levels, each with its own traps and checkpoints. Choose Easy for the seven original courses. Hard Level 1 takes a separate route through the flooded foundry, with higher platforms, a moving deck, bait traps, and two widely spaced checkpoints. Level unlocks are shared. Checkpoint saves and records are stored separately for each mode.
 
 ## Run locally
 

@@ -144,6 +144,7 @@ class Adventure extends Phaser.Scene {
   private difficulty: Difficulty = 'easy';
   private get map() { return levelsFor(this.difficulty)[this.index]; }
   private get hard() { return this.difficulty==='hard'; }
+  private get easyOpening() { return this.index===0 && !this.hard; }
   private checkpoint?: number;
   private runId?: string;
   private runMilliseconds = 0;
@@ -202,6 +203,7 @@ class Adventure extends Phaser.Scene {
     this.load.image('landscape', '/art/grassland.png');
     this.load.image('worlds', '/art/adventure-worlds.png');
     this.load.image('clockworks', '/art/clockworks.png');
+    this.load.image('foundry', '/art/flooded-foundry.png');
     this.load.image(heroTexture, '/art/adventurer-motion.png');
   }
   create() {
@@ -373,18 +375,19 @@ class Adventure extends Phaser.Scene {
     livesScreen.hidden=true;
     this.cameras.main.setScroll(0,0);
     this.draw.clear();
-    const scenery=index>=5 ? this.add.image(0,0,'clockworks') : this.add.image(0,0,'worlds',`world-${index || 1}`);
+    const backdrop=map.backdrop ?? (index>=5 ? 'clockworks' : 'worlds');
+    const scenery=this.add.image(0,0,backdrop,backdrop==='worlds' ? `world-${index || 1}` : undefined);
     this.scenery=this.track(scenery.setOrigin(0).setScrollFactor(0).setDepth(-6));
     if (map.returnRoute) this.scenery.setTint(0xbac7e7);
-    this.openingScenery=index===0 ? this.makeOpeningScenery() : undefined;
+    this.openingScenery=this.easyOpening ? this.makeOpeningScenery() : undefined;
     this.terrain = this.physics.add.staticGroup();
     for (const [x,y,w] of map.surfaces) {
-      const surfaceDepth=index===0 ? (y<=240 ? 14 : 36) : (y<=255 ? 14 : y<300 ? 22 : 36);
+      const surfaceDepth=this.easyOpening ? (y<=240 ? 14 : 36) : (y<=255 ? 14 : y<300 ? 22 : 36);
       const floor = this.terrain.create(x+w/2,y+surfaceDepth/2,'body') as Phaser.Physics.Arcade.Image;
       floor.setDisplaySize(w,surfaceDepth).setVisible(false).refreshBody();
-      if (index>0 || x>=W) this.paintTerrain(x,y,w);
+      if (!this.easyOpening || x>=W) this.paintTerrain(x,y,w);
       else if (y>=300) this.paintTerrain(x,y,w,-5.5);
-      if (index===0 && x<W && y<300) {
+      if (this.easyOpening && x<W && y<300) {
         const ledge = this.track(this.add.graphics().setDepth(1).setVisible(false));
         ledge.fillStyle(0x624735).fillRect(x,y,w,13);
         ledge.fillStyle(0xc18e56).fillRect(x+3,y+4,w-6,6);
@@ -465,13 +468,13 @@ class Adventure extends Phaser.Scene {
         .setOrigin(.5,1).setDepth(4).setTint(0xb4ffca).setVisible(false));
     }
     this.updateEscapeGate(0);
-    if (index===0) {
+    if (this.easyOpening) {
       this.landingArt.push(...this.pieces.filter(piece=>piece.x>594 && piece.x<W && piece.type!=='bridge')
         .map(piece=>piece.sprite));
       this.landingArt.forEach(object=>object.setVisible(false));
     }
     for (const x of map.checkpoints) {
-      if (index===0 && x<W) continue;
+      if (this.easyOpening && x<W) continue;
       const active=x===this.checkpoint;
       const flag=this.track(this.add.image(x,this.groundAt(x),active?'exit':'checkpoint-folded')
         .setOrigin(4/36,1).setDepth(4).setScale(.66));
@@ -486,7 +489,7 @@ class Adventure extends Phaser.Scene {
       .map(([,y])=>y));
   }
   private scrollTarget(x: number) {
-    const lookAhead=this.index===0 ? 424+281*(1-Phaser.Math.Clamp((x-705)/450,0,1)) : 424;
+    const lookAhead=this.easyOpening ? 424+281*(1-Phaser.Math.Clamp((x-705)/450,0,1)) : 424;
     return Phaser.Math.Clamp(x-lookAhead,0,Math.max(0,this.map.exit+82-W));
   }
   private positionCamera() {
@@ -498,7 +501,7 @@ class Adventure extends Phaser.Scene {
     const zoom=Math.min(width/520,height/H)*CAMERA_ZOOM;
     const viewWidth=width/zoom;
     const viewHeight=height/zoom;
-    const openingLookAhead=this.index===0
+    const openingLookAhead=this.easyOpening
       ? Math.min(Math.max(0,viewWidth-W)/2,W*.14)*(1-Phaser.Math.Clamp(this.scaleCamera/W,0,1))
       : 0;
     const centerX=viewWidth>=W ? this.scaleCamera+W/2+openingLookAhead : Phaser.Math.Clamp(
@@ -626,10 +629,13 @@ class Adventure extends Phaser.Scene {
       [0x272b39,0x414756,0x60656d,0x939287,0x7d6457,0xc39563],
       [0x262639,0x42405b,0x65617b,0x9591ab,0x775153,0xd7a275],
     ];
-    const [shadow,stone,mid,light,rim,edge]=palettes[this.index];
+    const foundry=this.map.backdrop==='foundry';
+    const [shadow,stone,mid,light,rim,edge]=foundry
+      ? [0x132528,0x33484b,0x476668,0x81a2a0,0x77513e,0xd6a66d]
+      : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
-    const depth=tall ? H-y+4 : y<=(this.index===0 ? 240 : 255) ? 14 : 22;
+    const depth=tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22;
     const pattern=new Phaser.Math.RandomDataGenerator([`${this.index}:${x}:${y}`]);
 
     graphics.fillStyle(shadow).fillRect(x,y,w,depth);
@@ -1325,7 +1331,7 @@ class Adventure extends Phaser.Scene {
       }
     });
     this.draw.clear();
-    if (this.index===0 && this.player.x>=594 && this.landingArt.length) {
+    if (this.easyOpening && this.player.x>=594 && this.landingArt.length) {
       this.landingArt.forEach(object=>object.setVisible(true));
       this.landingArt=[];
     }
