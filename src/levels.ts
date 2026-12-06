@@ -18,6 +18,7 @@ interface Level {
   escapeGate?: { x: number; y: number; triggerX: number };
   returnRoute?: { exit: number; surfaces: Array<{ surface: Surface; route: 'outbound' | 'return' }> };
   surfaces: Surface[];
+  vanishingSurfaces: Surface[];
   brakeZones: Surface[];
   platforms: Platform[];
   switches: Switch[];
@@ -76,8 +77,9 @@ function readMap(source: string): Level {
         return [];
       }),
     },
-    surfaces: terrain.filter(item => !returnExit ||
-      (item.type !== 'outboundSurface' && item.type !== 'returnSurface')).map(surface),
+    surfaces: terrain.filter(item => item.type !== 'vanishingSurface' && (!returnExit ||
+      (item.type !== 'outboundSurface' && item.type !== 'returnSurface'))).map(surface),
+    vanishingSurfaces: terrain.filter(item => item.type === 'vanishingSurface').map(surface),
     brakeZones: objects.filter(item=>item.type==='brakeZone').map(({x,y,width})=>[x,y,width]),
     objects: objects.filter(({type}) => kinds.has(type)).map(item => {
       const warningMs = property(item.properties, 'warningMs');

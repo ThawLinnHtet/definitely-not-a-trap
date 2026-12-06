@@ -444,6 +444,7 @@ class Adventure extends Phaser.Scene {
     }).setDepth(10));
     this.syncHero();
     this.colliders.push(this.physics.add.collider(this.player,this.terrain));
+    for (const [x,y,width] of map.vanishingSurfaces) this.addVanishingBlock(x,y,width);
     for (const {x,y,travel,channel} of map.platforms) this.addRailPlatform(x,y,travel,channel);
     for (const {x,y,channel,mounted} of map.switches) {
       const rail=this.railPlatforms.find(platform=>platform.channel===channel);
@@ -534,6 +535,27 @@ class Adventure extends Phaser.Scene {
       (width-image.width*scale+overscan)/2-pan,(height-image.height*scale)/2,
     );
   }
+  private addVanishingBlock(x: number,y: number,width: number) {
+    const depth=19;
+    const center=x+width/2;
+    const trigger=this.track(this.physics.add.staticImage(center,y+depth/2,'body'))
+      .setDisplaySize(width,depth).setVisible(false).refreshBody();
+    const art=this.paintTerrain(x,y,width,1,depth);
+    art.lineStyle(1,0x132528,.73).beginPath()
+      .moveTo(center-3,y+5).lineTo(center+1,y+9).lineTo(center-2,y+12).lineTo(center+2,y+16).strokePath();
+    // Reject the collision before Arcade Physics can mark the decoy as jump footing.
+    this.colliders.push(this.physics.add.overlap(this.player,trigger,undefined,()=>{
+      const body=this.player.body as Phaser.Physics.Arcade.Body;
+      if (!this.dead && body.velocity.y>0 && body.prev.y+body.height<=y+2) {
+        trigger.disableBody(true,true);
+        art.setVisible(false);
+        this.dust.emitParticleAt(center,y,11);
+        this.say('That block was painted on.');
+        sound('bridge-snap');
+      }
+      return false;
+    }));
+  }
   private addRailPlatform(x: number,y: number,travel: number,channel: string) {
     const sprite=this.track(this.physics.add.image(x,y+8.5,'rail-platform')).setImmovable(true).setDepth(3);
     const deck=sprite.body as Phaser.Physics.Arcade.Body;
@@ -619,7 +641,7 @@ class Adventure extends Phaser.Scene {
       sound('bridge-snap');
     }));
   }
-  private paintTerrain(x: number,y: number,w: number,depthOrder=1) {
+  private paintTerrain(x: number,y: number,w: number,depthOrder=1,blockDepth?: number) {
     const palettes = [
       [0x472b24,0x805239,0xb17a4d,0xd29b61,0x6d7a30,0xa8ac48],
       [0x302c26,0x554434,0x826043,0xb68a58,0x55723b,0x91a252],
@@ -635,7 +657,7 @@ class Adventure extends Phaser.Scene {
       : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
-    const depth=tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22;
+    const depth=blockDepth ?? (tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22);
     const pattern=new Phaser.Math.RandomDataGenerator([`${this.index}:${x}:${y}`]);
 
     graphics.fillStyle(shadow).fillRect(x,y,w,depth);

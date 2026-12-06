@@ -10,7 +10,7 @@
   "height": 30,
   "infinite": false,
   "nextlayerid": 4,
-  "nextobjectid": 77,
+  "nextobjectid": 80,
   "properties": [
     {
       "name": "name",
@@ -346,6 +346,39 @@
           "y": 337,
           "width": 330,
           "height": 36
+        },
+        {
+          "id": 77,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "vanishingSurface",
+          "x": 699,
+          "y": 352,
+          "width": 47,
+          "height": 19
+        },
+        {
+          "id": 78,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "vanishingSurface",
+          "x": 3440,
+          "y": 299,
+          "width": 48,
+          "height": 19
+        },
+        {
+          "id": 79,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "vanishingSurface",
+          "x": 6200,
+          "y": 296,
+          "width": 55,
+          "height": 19
         }
       ]
     },
