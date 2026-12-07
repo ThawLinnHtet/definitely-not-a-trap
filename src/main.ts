@@ -445,6 +445,7 @@ class Adventure extends Phaser.Scene {
     this.syncHero();
     this.colliders.push(this.physics.add.collider(this.player,this.terrain));
     for (const [x,y,width] of map.vanishingSurfaces) this.addVanishingBlock(x,y,width);
+    for (const [x,y,width] of map.ceilingSpikes) this.addCeilingSpikes(x,y,width);
     for (const {x,y,travel,channel} of map.platforms) this.addRailPlatform(x,y,travel,channel);
     for (const {x,y,channel,mounted} of map.switches) {
       const rail=this.railPlatforms.find(platform=>platform.channel===channel);
@@ -534,6 +535,24 @@ class Adventure extends Phaser.Scene {
     image.setScale(scale).setPosition(
       (width-image.width*scale+overscan)/2-pan,(height-image.height*scale)/2,
     );
+  }
+  private addCeilingSpikes(x: number,y: number,width: number) {
+    const beamHeight=9;
+    const depth=22;
+    const center=x+width/2;
+    const spikes=this.track(this.physics.add.staticImage(center,y+depth/2,'body'))
+      .setDisplaySize(width,depth).setVisible(false).refreshBody();
+    const art=this.track(this.add.graphics().setDepth(3));
+    art.fillStyle(0x342c29).fillRect(x,y,width,beamHeight);
+    art.fillStyle(0xe7a66d).fillRect(x,y+2,width,3);
+    const teeth=Math.ceil(width/11);
+    const step=width/teeth;
+    art.fillStyle(0xecb47d);
+    for(let tooth=0;tooth<teeth;tooth++) {
+      const left=x+tooth*step;
+      art.fillTriangle(left,y+beamHeight,left+step,y+beamHeight,left+step/2,y+depth);
+    }
+    this.colliders.push(this.physics.add.overlap(this.player,spikes,()=>this.die(center)));
   }
   private addVanishingBlock(x: number,y: number,width: number) {
     const depth=19;
@@ -844,7 +863,7 @@ class Adventure extends Phaser.Scene {
         this.player.x>=quickCheckpoint.x && this.player.x<=quickCheckpoint.end) {
       this.tweens.add({targets:hero,alpha:0,duration:145,onComplete:()=>{
         this.loadLevel(this.index);
-        this.say('Try holding jump to clear the gap.');
+        this.say('A short jump clears the gap. Watch the teeth above.');
         if (this.touch.portrait && this.canPlay()) this.pauseGame();
       }});
       return;

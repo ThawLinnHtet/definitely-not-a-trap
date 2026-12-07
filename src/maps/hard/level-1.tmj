@@ -10,7 +10,7 @@
   "height": 30,
   "infinite": false,
   "nextlayerid": 4,
-  "nextobjectid": 84,
+  "nextobjectid": 86,
   "properties": [
     {
       "name": "name",
@@ -1030,6 +1030,28 @@
           "point": true,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 84,
+          "name": "",
+          "type": "ceilingSpikes",
+          "x": 1260,
+          "y": 144,
+          "width": 91,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 85,
+          "name": "",
+          "type": "ceilingSpikes",
+          "x": 5908,
+          "y": 145,
+          "width": 98,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
         }
       ]
     },

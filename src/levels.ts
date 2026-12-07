@@ -20,6 +20,7 @@ interface Level {
   returnRoute?: { exit: number; surfaces: Array<{ surface: Surface; route: 'outbound' | 'return' }> };
   surfaces: Surface[];
   vanishingSurfaces: Surface[];
+  ceilingSpikes: Surface[];
   brakeZones: Surface[];
   platforms: Platform[];
   switches: Switch[];
@@ -83,6 +84,7 @@ function readMap(source: string): Level {
     surfaces: terrain.filter(item => item.type !== 'vanishingSurface' && (!returnExit ||
       (item.type !== 'outboundSurface' && item.type !== 'returnSurface'))).map(surface),
     vanishingSurfaces: terrain.filter(item => item.type === 'vanishingSurface').map(surface),
+    ceilingSpikes: objects.filter(item => item.type === 'ceilingSpikes').map(surface),
     brakeZones: objects.filter(item=>item.type==='brakeZone').map(({x,y,width})=>[x,y,width]),
     objects: objects.filter(({type}) => kinds.has(type)).map(item => {
       const warningMs = property(item.properties, 'warningMs');
