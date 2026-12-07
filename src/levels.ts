@@ -12,6 +12,7 @@ interface Level {
   backdrop?: string;
   start: number;
   checkpoints: number[];
+  quickCheckpoint?: { x: number; end: number };
   exit: number;
   bossShelter?: number;
   falseShortcut?: Surface;
@@ -45,6 +46,7 @@ function readMap(source: string): Level {
   const layer = (name: string) => map.layers.find(item => item.name === name)?.objects ?? [];
   const objects = layer('Objects');
   const gate = objects.find(item => item.type === 'escapeGate');
+  const quickCheckpoint = objects.find(item => item.type === 'quickCheckpoint');
   const terrain = layer('Surfaces');
   const returnExit = objects.find(item => item.type === 'returnExit');
   const surface = ({x, y, width}: MapObject): Surface => [x, y, width];
@@ -58,7 +60,8 @@ function readMap(source: string): Level {
     tint: Number(property(map.properties, 'tint')),
     backdrop: property(map.properties, 'backdrop')?.toString(),
     start: point('start'),
-    checkpoints: objects.filter(item => item.type === 'checkpoint').map(item => item.x),
+    checkpoints: objects.filter(item => item.type === 'checkpoint' || item.type === 'quickCheckpoint').map(item => item.x),
+    quickCheckpoint: quickCheckpoint && { x: quickCheckpoint.x, end: quickCheckpoint.x + quickCheckpoint.width },
     exit: point('exit'),
     bossShelter: objects.find(item=>item.type==='bossShelter')?.x,
     falseShortcut: shortcut && [shortcut.x,shortcut.y,shortcut.width],

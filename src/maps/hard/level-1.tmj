@@ -10,7 +10,7 @@
   "height": 30,
   "infinite": false,
   "nextlayerid": 4,
-  "nextobjectid": 83,
+  "nextobjectid": 84,
   "properties": [
     {
       "name": "name",
@@ -403,6 +403,17 @@
           "point": true,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 83,
+          "name": "",
+          "rotation": 0,
+          "visible": true,
+          "type": "quickCheckpoint",
+          "x": 1160,
+          "y": 296,
+          "width": 330,
+          "height": 16
         },
         {
           "id": 30,

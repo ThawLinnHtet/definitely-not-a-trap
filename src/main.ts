@@ -839,6 +839,17 @@ class Adventure extends Phaser.Scene {
     this.dust.emitParticleAt(x,y,8);
     sound('death');
 
+    const quickCheckpoint=this.map.quickCheckpoint;
+    if (quickCheckpoint && this.checkpoint===quickCheckpoint.x &&
+        this.player.x>=quickCheckpoint.x && this.player.x<=quickCheckpoint.end) {
+      this.tweens.add({targets:hero,alpha:0,duration:145,onComplete:()=>{
+        this.loadLevel(this.index);
+        this.say('Try holding jump to clear the gap.');
+        if (this.touch.portrait && this.canPlay()) this.pauseGame();
+      }});
+      return;
+    }
+
     if (reducedMotion) {
       this.tweens.add({targets:hero,alpha:0,duration:280,onComplete:()=>this.retryAfterDeath()});
       return;
