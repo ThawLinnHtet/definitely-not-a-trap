@@ -68,12 +68,13 @@ try {
   muted = stored.muted === true;
 } catch { /* Storage can be unavailable in private contexts. */ }
 
-const difficulties: readonly Difficulty[] = ['easy','hard'];
-for (const difficulty of difficulties) {
-  readRecords(difficulty).forEach((record,index) => {
-    if (record) unlocked=Math.max(unlocked,Math.min(index+1,levels.length-1));
-  });
+function unlockedFromRecords(difficulty: Difficulty) {
+  return readRecords(difficulty).reduce((next, record, index, records) =>
+    record ? Math.min(index+1,records.length-1) : next, 0);
 }
+
+unlocked = Math.max(unlocked, unlockedFromRecords('easy'));
+let hardUnlocked = unlockedFromRecords('hard');
 
 function saveProgress() {
   try { localStorage.setItem(saveKey, JSON.stringify({ unlocked, muted })); }
@@ -204,6 +205,7 @@ class Adventure extends Phaser.Scene {
     this.load.image('worlds', '/art/adventure-worlds.png');
     this.load.image('clockworks', '/art/clockworks.png');
     this.load.image('foundry', '/art/flooded-foundry.png');
+    this.load.image('signal-yard', '/art/storm-signal-yard.webp');
     this.load.image(heroTexture, '/art/adventurer-motion.png');
   }
   create() {
@@ -673,7 +675,9 @@ class Adventure extends Phaser.Scene {
     const foundry=this.map.backdrop==='foundry';
     const [shadow,stone,mid,light,rim,edge]=foundry
       ? [0x132528,0x33484b,0x476668,0x81a2a0,0x77513e,0xd6a66d]
-      : palettes[this.index];
+      : this.map.backdrop==='signal-yard'
+        ? [0x22263a,0x41485e,0x666f89,0x9ba9c6,0x55435d,0xc99b66]
+        : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
     const depth=blockDepth ?? (tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22);
@@ -935,10 +939,7 @@ class Adventure extends Phaser.Scene {
   private chooseMode(difficulty: Difficulty) {
     this.difficulty=difficulty;
     const saved=readRun(difficulty);
-    const startIndex=this.hard
-      ? readRecords(difficulty).reduce((next,record,index) =>
-          record ? Math.min(index+1,levelsFor(difficulty).length-1) : next,0)
-      : unlocked;
+    const startIndex=this.hard ? hardUnlocked : unlocked;
     showMenu(this.hard?'Hard Mode':'Easy Mode',this.hard?'More traps. Fewer checkpoints.':'',[
       {title:saved ? (saved.checkpoint===undefined?'Resume '+levelLabel(saved.index):'Continue from Checkpoint') :
         (startIndex>0?'Continue Adventure':'Start Adventure'),run:()=>saved ? this.start(saved.index,false,saved) : this.start(startIndex)},
@@ -949,10 +950,11 @@ class Adventure extends Phaser.Scene {
   private select() {
     const instructions=this.touch.enabled ? 'Use the side arrows to move and the up arrow to jump.' : 'Arrow keys or A / D to move. Space, W or ↑ to jump.';
     const records=readRecords(this.difficulty);
+    const lastUnlocked=this.hard ? hardUnlocked : unlocked;
     showMenu(this.hard?'Hard Level Select':'Level Select',instructions, [
       ...levelsFor(this.difficulty).map((_,index)=>{
         const best=records[index];
-        return {title:levelLabel(index),run:()=>this.start(index),disabled:index>unlocked,
+        return {title:levelLabel(index),run:()=>this.start(index),disabled:index>lastUnlocked,
           record:best ? 'Best '+formatTime(best.timeMs)+' · Fewest deaths '+best.deaths : undefined};
       }),
       {title:'Back',run:()=>this.chooseMode(this.difficulty)},
@@ -992,7 +994,9 @@ class Adventure extends Phaser.Scene {
     finishRun(this.runId,this.difficulty);
     const complete = this.index===levels.length-1;
     const hasNext = this.index+1<levelsFor(this.difficulty).length;
-    unlocked = Math.max(unlocked,Math.min(this.index+1,levels.length-1));
+    const lastLevel = levelsFor(this.difficulty).length-1;
+    if (this.hard) hardUnlocked = Math.max(hardUnlocked,Math.min(this.index+1,lastLevel));
+    else unlocked = Math.max(unlocked,Math.min(this.index+1,lastLevel));
     saveProgress();
     if (this.index===4 && hasNext) {
       this.start(this.index+1,false);
