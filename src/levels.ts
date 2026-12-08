@@ -17,6 +17,7 @@ interface Level {
   bossShelter?: number;
   falseShortcut?: Surface;
   escapeGate?: { x: number; y: number; triggerX: number };
+  signalGate?: { x: number; y: number; triggerX: number };
   returnRoute?: { exit: number; surfaces: Array<{ surface: Surface; route: 'outbound' | 'return' }> };
   surfaces: Surface[];
   vanishingSurfaces: Surface[];
@@ -47,6 +48,7 @@ function readMap(source: string): Level {
   const layer = (name: string) => map.layers.find(item => item.name === name)?.objects ?? [];
   const objects = layer('Objects');
   const gate = objects.find(item => item.type === 'escapeGate');
+  const signalGate = objects.find(item => item.type === 'signalGate');
   const quickCheckpoint = objects.find(item => item.type === 'quickCheckpoint');
   const terrain = layer('Surfaces');
   const returnExit = objects.find(item => item.type === 'returnExit');
@@ -67,6 +69,7 @@ function readMap(source: string): Level {
     bossShelter: objects.find(item=>item.type==='bossShelter')?.x,
     falseShortcut: shortcut && [shortcut.x,shortcut.y,shortcut.width],
     escapeGate: gate && { x: gate.x, y: gate.y, triggerX: gate.x+gate.width },
+    signalGate: signalGate && { x: signalGate.x, y: signalGate.y, triggerX: signalGate.x-signalGate.width },
     platforms: objects.filter(item=>item.type==='platform').map(({x,y,properties})=>({
       x,y,travel:Number(property(properties,'range')),channel:String(property(properties,'channel')),
     })),

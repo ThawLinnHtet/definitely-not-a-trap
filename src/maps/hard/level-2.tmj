@@ -10,7 +10,7 @@
   "height": 30,
   "infinite": false,
   "nextlayerid": 4,
-  "nextobjectid": 68,
+  "nextobjectid": 69,
   "properties": [
     {
       "name": "name",
@@ -777,7 +777,7 @@
           "id": 56,
           "name": "",
           "type": "coin",
-          "x": 4320,
+          "x": 4410,
           "y": 301,
           "width": 0,
           "height": 0,
@@ -876,6 +876,17 @@
           "x": 3620,
           "y": 182,
           "width": 171,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 68,
+          "name": "Signal shutter",
+          "type": "signalGate",
+          "x": 4400,
+          "y": 330,
+          "width": 70,
           "height": 22,
           "rotation": 0,
           "visible": true

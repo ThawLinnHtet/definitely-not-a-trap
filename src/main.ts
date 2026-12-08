@@ -164,6 +164,7 @@ class Adventure extends Phaser.Scene {
   private finishOpen = false;
   private shortcutRevealed = false;
   private escapeGate?: { x: number; startedAt?: number };
+  private signalGateStartedAt?: number;
   private returnShutter?: { x: number; startedAt: number };
   private returnFlag?: Phaser.GameObjects.Image;
   private routePlatforms: Array<{
@@ -358,6 +359,7 @@ class Adventure extends Phaser.Scene {
     this.returnFlag=undefined;
     this.routePlatforms=[];
     this.escapeGate = map.escapeGate && { x: map.escapeGate.x };
+    this.signalGateStartedAt=undefined;
     this.lastGround = -1000;
     this.jumpBufferedUntil = 0;
     this.stride = 0;
@@ -472,6 +474,7 @@ class Adventure extends Phaser.Scene {
         .setOrigin(.5,1).setDepth(4).setTint(0xb4ffca).setVisible(false));
     }
     this.updateEscapeGate(0);
+    this.updateSignalGate();
     if (this.easyOpening) {
       this.landingArt.push(...this.pieces.filter(piece=>piece.x>594 && piece.x<W && piece.type!=='bridge')
         .map(piece=>piece.sprite));
@@ -1051,6 +1054,36 @@ class Adventure extends Phaser.Scene {
 
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
   }
+  private updateSignalGate() {
+    const gate=this.map.signalGate;
+    if (!gate) return;
+    const {x,y,triggerX}=gate;
+    const body=this.player.body as Phaser.Physics.Arcade.Body;
+    if (this.signalGateStartedAt===undefined && body.center.x>=triggerX && body.center.x<=x) {
+      this.signalGateStartedAt=this.clock;
+      sound('rock-warning');
+    }
+
+    const elapsed=this.clock-(this.signalGateStartedAt ?? this.clock);
+    const fall=Phaser.Math.Clamp((elapsed-85)/150,0,1);
+    const lift=Phaser.Math.Clamp((elapsed-675)/220,0,1);
+    const warning=this.signalGateStartedAt!==undefined && lift<1;
+    const housing=y-143;
+    const bottom=housing+14+Math.round((y-housing-14)*(fall-lift));
+    this.draw.fillStyle(0x242739).fillRect(x-22,housing-8,44,12);
+    this.draw.fillStyle(warning ? 0xff6658 : 0x9ee1a4).fillRect(x-5,housing-6,10,5);
+    for (let offset=-11;offset<=11;offset+=7) {
+      this.draw.fillStyle(0xa46453).fillRect(x+offset,housing+4,4,bottom-housing-7);
+      this.draw.fillStyle(0xf4bb83).fillRect(x+offset,housing+4,1,bottom-housing-7);
+    }
+    this.draw.fillStyle(0x73505a).fillRect(x-15,bottom-7,30,5);
+    for (let offset=-12;offset<=12;offset+=8) {
+      this.draw.fillStyle(0xe3a06e).fillTriangle(x+offset-3,bottom-3,x+offset+3,bottom-3,x+offset,bottom);
+    }
+    if (fall>lift && body.right>x-15 && body.left<x+15 && body.top<bottom && body.bottom>housing) {
+      this.die(x);
+    }
+  }
   private updateReturnRoute(seconds: number) {
     const map=this.map;
     const route=map.returnRoute;
@@ -1394,6 +1427,7 @@ class Adventure extends Phaser.Scene {
     this.pieces.forEach(piece=>this.tickPiece(piece,seconds));
     this.updateRails();
     this.updateEscapeGate(seconds);
+    this.updateSignalGate();
     this.updateReturnRoute(seconds);
     if (this.dead || this.finishOpen) return;
     const boss=this.pieces.find(piece=>piece.type==='boss');
