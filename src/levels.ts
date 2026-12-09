@@ -22,6 +22,7 @@ interface Level {
   surfaces: Surface[];
   vanishingSurfaces: Surface[];
   ceilingSpikes: Surface[];
+  slidingLedges: Array<{ surface: Surface; triggerX: number; shift: number }>;
   brakeZones: Surface[];
   platforms: Platform[];
   switches: Switch[];
@@ -88,6 +89,10 @@ function readMap(source: string): Level {
       (item.type !== 'outboundSurface' && item.type !== 'returnSurface'))).map(surface),
     vanishingSurfaces: terrain.filter(item => item.type === 'vanishingSurface').map(surface),
     ceilingSpikes: objects.filter(item => item.type === 'ceilingSpikes').map(surface),
+    slidingLedges: objects.filter(item => item.type === 'slidingLedge').map(item => ({
+      surface: surface(item), triggerX: Number(property(item.properties, 'triggerX')),
+      shift: Number(property(item.properties, 'shift')),
+    })),
     brakeZones: objects.filter(item=>item.type==='brakeZone').map(({x,y,width})=>[x,y,width]),
     objects: objects.filter(({type}) => kinds.has(type)).map(item => {
       const warningMs = property(item.properties, 'warningMs');

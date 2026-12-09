@@ -56,6 +56,9 @@ const menu = document.querySelector<HTMLElement>('#menu')!;
 type Sprite = Phaser.Physics.Arcade.Image;
 type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; warningMs: number; timer: number; direction: number; state: number; decoyLanded?: boolean; releasePlate?: { sprite: Phaser.GameObjects.Image; pressed: boolean } };
 type RailPlatform = { sprite: Sprite; left: number; right: number; channel: string; direction: number };
+type SlidingLedge = {
+  floor: Sprite; art: Phaser.GameObjects.Graphics; center: number; triggerX: number; shift: number; startedAt?: number;
+};
 type PressureSwitch = { sprite: Phaser.GameObjects.Image; rail: RailPlatform; offset: number | null; y: number; pressed: boolean };
 let unlocked = 0;
 let muted = false;
@@ -199,6 +202,7 @@ class Adventure extends Phaser.Scene {
   private colliders: Phaser.Physics.Arcade.Collider[] = [];
   private railPlatforms: RailPlatform[] = [];
   private pressureSwitches: PressureSwitch[] = [];
+  private slidingLedges: SlidingLedge[] = [];
 
   constructor() { super('adventure'); }
   preload() {
@@ -207,6 +211,7 @@ class Adventure extends Phaser.Scene {
     this.load.image('clockworks', '/art/clockworks.png');
     this.load.image('foundry', '/art/flooded-foundry.png');
     this.load.image('signal-yard', '/art/storm-signal-yard.webp');
+    this.load.image('glasshouse', '/art/midnight-glasshouse.webp');
     this.load.image(heroTexture, '/art/adventurer-motion.png');
   }
   create() {
@@ -346,6 +351,7 @@ class Adventure extends Phaser.Scene {
     this.colliders = [];
     this.railPlatforms=[];
     this.pressureSwitches=[];
+    this.slidingLedges=[];
     this.terrain?.destroy(true);
     this.actors.forEach(object => object.destroy());
     this.actors = [];
@@ -450,6 +456,7 @@ class Adventure extends Phaser.Scene {
     this.colliders.push(this.physics.add.collider(this.player,this.terrain));
     for (const [x,y,width] of map.vanishingSurfaces) this.addVanishingBlock(x,y,width);
     for (const [x,y,width] of map.ceilingSpikes) this.addCeilingSpikes(x,y,width);
+    for (const {surface:[x,y,width],triggerX,shift} of map.slidingLedges) this.addSlidingLedge(x,y,width,triggerX,shift);
     for (const {x,y,travel,channel} of map.platforms) this.addRailPlatform(x,y,travel,channel);
     for (const {x,y,channel,mounted} of map.switches) {
       const rail=this.railPlatforms.find(platform=>platform.channel===channel);
@@ -580,6 +587,39 @@ class Adventure extends Phaser.Scene {
       return false;
     }));
   }
+  private addSlidingLedge(x: number,y: number,width: number,triggerX: number,shift: number) {
+    const depth=19;
+    const center=x+width/2;
+    const floor=this.track(this.physics.add.staticImage(center,y+depth/2,'body'))
+      .setDisplaySize(width,depth).setVisible(false).refreshBody();
+    const art=this.paintTerrain(x,y,width,2,depth);
+    art.fillStyle(0x453244).fillRect(x+4,y+6,width-8,9);
+    art.fillStyle(0xe1ab77);
+    for (const bolt of [x+9,x+width-12]) art.fillRect(bolt,y+8,3,3);
+    this.slidingLedges.push({floor,art,center,triggerX,shift});
+    this.colliders.push(this.physics.add.collider(this.player,floor,undefined,()=>{
+      const rider=this.player.body as Phaser.Physics.Arcade.Body;
+      return rider.velocity.y>=0 && rider.prev.y+rider.height<=y+3;
+    }));
+  }
+  private updateSlidingLedges() {
+    const player=this.player.body as Phaser.Physics.Arcade.Body;
+    for (const ledge of this.slidingLedges) {
+      const {floor,art,center,triggerX,shift}=ledge;
+      if (ledge.startedAt===undefined) {
+        if (player.center.x<triggerX || player.center.x>center || player.bottom>floor.body!.top+26) continue;
+        ledge.startedAt=this.clock;
+        this.dust.emitParticleAt(center,floor.body!.top,8);
+        sound('bridge-snap');
+      }
+      const progress=Math.min(1,(this.clock-ledge.startedAt)/160);
+      const offset=Math.round(shift*Phaser.Math.Easing.Quadratic.Out(progress));
+      if (floor.x!==center+offset) {
+        floor.setX(center+offset).refreshBody();
+        art.setX(offset);
+      }
+    }
+  }
   private addRailPlatform(x: number,y: number,travel: number,channel: string) {
     const sprite=this.track(this.physics.add.image(x,y+8.5,'rail-platform')).setImmovable(true).setDepth(3);
     const deck=sprite.body as Phaser.Physics.Arcade.Body;
@@ -680,7 +720,9 @@ class Adventure extends Phaser.Scene {
       ? [0x132528,0x33484b,0x476668,0x81a2a0,0x77513e,0xd6a66d]
       : this.map.backdrop==='signal-yard'
         ? [0x22263a,0x41485e,0x666f89,0x9ba9c6,0x55435d,0xc99b66]
-        : palettes[this.index];
+        : this.map.backdrop==='glasshouse'
+          ? [0x282137,0x443a56,0x665977,0x9d8dad,0x335c55,0x79aa8d]
+          : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
     const depth=blockDepth ?? (tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22);
@@ -1426,6 +1468,7 @@ class Adventure extends Phaser.Scene {
     }
     this.pieces.forEach(piece=>this.tickPiece(piece,seconds));
     this.updateRails();
+    this.updateSlidingLedges();
     this.updateEscapeGate(seconds);
     this.updateSignalGate();
     this.updateReturnRoute(seconds);
