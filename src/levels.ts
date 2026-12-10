@@ -4,6 +4,7 @@ export type Surface = readonly [x: number, y: number, width: number];
 export type Kind = 'bridge' | 'coinBridge' | 'bait' | 'spikes' | 'jumpSpikes' | 'releaseSpikes' | 'falling' | 'doubleRock' | 'chase' | 'enemy' | 'hopper' | 'flyer' | 'coin' | 'rollingCoin' | 'fakeExit' | 'boss';
 type ObjectData = readonly [kind: Kind, x: number, y: number, range?: number, warningMs?: number];
 
+export type BladeRail = { left: number; right: number; floorY: number; triggerX: number; highFirst: boolean };
 type Platform = { x: number; y: number; travel: number; channel: string };
 type Switch = { x: number; y: number; channel: string; mounted: boolean };
 
@@ -22,6 +23,7 @@ interface Level {
   surfaces: Surface[];
   vanishingSurfaces: Surface[];
   ceilingSpikes: Surface[];
+  bladeRails: BladeRail[];
   slidingLedges: Array<{ surface: Surface; triggerX: number; shift: number }>;
   brakeZones: Surface[];
   platforms: Platform[];
@@ -89,6 +91,10 @@ function readMap(source: string): Level {
       (item.type !== 'outboundSurface' && item.type !== 'returnSurface'))).map(surface),
     vanishingSurfaces: terrain.filter(item => item.type === 'vanishingSurface').map(surface),
     ceilingSpikes: objects.filter(item => item.type === 'ceilingSpikes').map(surface),
+    bladeRails: objects.filter(item => item.type === 'bladeRail').map(({x,y,width,properties}) => ({
+      left:x, right:x+width, floorY:y, triggerX:Number(property(properties,'triggerX')),
+      highFirst:property(properties,'highFirst')===true,
+    })),
     slidingLedges: objects.filter(item => item.type === 'slidingLedge').map(item => ({
       surface: surface(item), triggerX: Number(property(item.properties, 'triggerX')),
       shift: Number(property(item.properties, 'shift')),

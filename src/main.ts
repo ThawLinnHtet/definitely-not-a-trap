@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import './style.css';
-import { isCollectible, levels, levelsFor, type Difficulty, type Kind } from './levels';
+import { isCollectible, levels, levelsFor, type BladeRail, type Difficulty, type Kind } from './levels';
 import { TouchControls } from './touch-controls';
 import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
@@ -203,6 +203,7 @@ class Adventure extends Phaser.Scene {
   private railPlatforms: RailPlatform[] = [];
   private pressureSwitches: PressureSwitch[] = [];
   private slidingLedges: SlidingLedge[] = [];
+  private bladeRails: Array<BladeRail & { startedAt?: number }> = [];
 
   constructor() { super('adventure'); }
   preload() {
@@ -212,6 +213,7 @@ class Adventure extends Phaser.Scene {
     this.load.image('foundry', '/art/flooded-foundry.png');
     this.load.image('signal-yard', '/art/storm-signal-yard.webp');
     this.load.image('glasshouse', '/art/midnight-glasshouse.webp');
+    this.load.image('observatory', '/art/broken-observatory.webp');
     this.load.image(heroTexture, '/art/adventurer-motion.png');
   }
   create() {
@@ -352,6 +354,7 @@ class Adventure extends Phaser.Scene {
     this.railPlatforms=[];
     this.pressureSwitches=[];
     this.slidingLedges=[];
+    this.bladeRails=map.bladeRails.map(rail=>({...rail}));
     this.terrain?.destroy(true);
     this.actors.forEach(object => object.destroy());
     this.actors = [];
@@ -722,7 +725,9 @@ class Adventure extends Phaser.Scene {
         ? [0x22263a,0x41485e,0x666f89,0x9ba9c6,0x55435d,0xc99b66]
         : this.map.backdrop==='glasshouse'
           ? [0x282137,0x443a56,0x665977,0x9d8dad,0x335c55,0x79aa8d]
-          : palettes[this.index];
+          : this.map.backdrop==='observatory'
+            ? [0x292132,0x4e3c52,0x71546a,0xac7d86,0x62475c,0xc69c77]
+            : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
     const depth=blockDepth ?? (tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22);
@@ -1095,6 +1100,48 @@ class Adventure extends Phaser.Scene {
     this.draw.fillStyle(plate).fillRect(x-3,teethY-15,6,3);
 
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
+  }
+  private updateBladeRails() {
+    const body=this.player.body as Phaser.Physics.Arcade.Body;
+    const radius=19;
+    for (const rail of this.bladeRails) {
+      const {left,right,floorY,triggerX,highFirst}=rail;
+      if (rail.startedAt===undefined && body.center.x>=triggerX && body.center.x<right) {
+        rail.startedAt=this.clock;
+        sound('rock-warning');
+      }
+      const elapsed=rail.startedAt===undefined ? -1 : this.clock-rail.startedAt;
+      const speed=0.43;
+      const travel=(right-left)/speed;
+      const highY=floorY-88;
+      const lowY=floorY-20;
+      this.draw.fillStyle(0x493654).fillRect(right-5,highY-12,10,lowY-highY+24);
+      this.draw.fillStyle(0xc29f85).fillRect(right+2,highY-12,2,lowY-highY+24);
+      for (const [offset,laneY] of [[140,highFirst?highY:lowY],[745,highFirst?lowY:highY]]) {
+        const movingFor=elapsed-offset;
+        const warning=elapsed>=0 && movingFor<0;
+        if (warning) {
+          this.draw.fillStyle(0xffbb7c,.65).fillRect(right-7,laneY-4,4,8);
+        }
+        if (movingFor<0 || movingFor>travel) continue;
+        const x=right-movingFor*speed;
+        const spin=movingFor/66;
+        this.draw.fillStyle(0xb77481).fillCircle(x,laneY,radius-4);
+        this.draw.fillStyle(0xffcca3);
+        for (let tooth=0;tooth<8;tooth++) {
+          const angle=spin+tooth*Math.PI/4;
+          this.draw.fillTriangle(
+            x+Math.cos(angle-.19)*(radius-5),laneY+Math.sin(angle-.19)*(radius-5),
+            x+Math.cos(angle+.26)*radius,laneY+Math.sin(angle+.26)*radius,
+            x+Math.cos(angle+.36)*(radius-5),laneY+Math.sin(angle+.36)*(radius-5),
+          );
+        }
+        this.draw.fillStyle(0x4d364e).fillCircle(x,laneY,6);
+        const dx=x-Phaser.Math.Clamp(x,body.left,body.right);
+        const dy=laneY-Phaser.Math.Clamp(laneY,body.top,body.bottom);
+        if (dx*dx+dy*dy<radius*radius) this.die(x);
+      }
+    }
   }
   private updateSignalGate() {
     const gate=this.map.signalGate;
@@ -1469,6 +1516,7 @@ class Adventure extends Phaser.Scene {
     this.pieces.forEach(piece=>this.tickPiece(piece,seconds));
     this.updateRails();
     this.updateSlidingLedges();
+    this.updateBladeRails();
     this.updateEscapeGate(seconds);
     this.updateSignalGate();
     this.updateReturnRoute(seconds);

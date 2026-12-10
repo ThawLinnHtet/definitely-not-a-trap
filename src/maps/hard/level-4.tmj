@@ -1,0 +1,880 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tilewidth": 16,
+  "tileheight": 16,
+  "width": 474,
+  "height": 30,
+  "infinite": false,
+  "nextlayerid": 4,
+  "nextobjectid": 63,
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "The Broken Observatory"
+    },
+    {
+      "name": "tint",
+      "type": "int",
+      "value": 16777215
+    },
+    {
+      "name": "backdrop",
+      "type": "string",
+      "value": "observatory"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Surfaces",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "",
+          "type": "",
+          "x": 0,
+          "y": 344,
+          "width": 365,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "",
+          "type": "",
+          "x": 515,
+          "y": 295,
+          "width": 108,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "",
+          "type": "",
+          "x": 752,
+          "y": 345,
+          "width": 120,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "x": 987,
+          "y": 307,
+          "width": 106,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "",
+          "type": "",
+          "x": 1230,
+          "y": 337,
+          "width": 705,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "",
+          "type": "",
+          "x": 2060,
+          "y": 283,
+          "width": 108,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "name": "",
+          "type": "",
+          "x": 2290,
+          "y": 344,
+          "width": 495,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "x": 2920,
+          "y": 300,
+          "width": 112,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 9,
+          "name": "",
+          "type": "",
+          "x": 3160,
+          "y": 347,
+          "width": 236,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 10,
+          "name": "",
+          "type": "",
+          "x": 3520,
+          "y": 296,
+          "width": 126,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "",
+          "type": "",
+          "x": 3775,
+          "y": 335,
+          "width": 240,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "x": 4140,
+          "y": 274,
+          "width": 110,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 13,
+          "name": "",
+          "type": "",
+          "x": 4375,
+          "y": 328,
+          "width": 215,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "x": 4720,
+          "y": 292,
+          "width": 104,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 15,
+          "name": "",
+          "type": "",
+          "x": 4950,
+          "y": 351,
+          "width": 202,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 16,
+          "name": "",
+          "type": "",
+          "x": 5290,
+          "y": 312,
+          "width": 103,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 17,
+          "name": "",
+          "type": "",
+          "x": 5510,
+          "y": 343,
+          "width": 792,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 18,
+          "name": "",
+          "type": "",
+          "x": 6420,
+          "y": 285,
+          "width": 116,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 19,
+          "name": "",
+          "type": "",
+          "x": 6655,
+          "y": 334,
+          "width": 212,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 20,
+          "name": "",
+          "type": "",
+          "x": 7005,
+          "y": 290,
+          "width": 112,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 21,
+          "name": "",
+          "type": "",
+          "x": 7250,
+          "y": 344,
+          "width": 330,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Objects",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 22,
+          "name": "",
+          "type": "start",
+          "x": 62,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 23,
+          "name": "",
+          "type": "checkpoint",
+          "x": 2510,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 24,
+          "name": "",
+          "type": "checkpoint",
+          "x": 5590,
+          "y": 343,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 25,
+          "name": "",
+          "type": "exit",
+          "x": 7480,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 26,
+          "name": "",
+          "type": "jumpSpikes",
+          "x": 198,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 81
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "",
+          "type": "bait",
+          "x": 2385,
+          "y": 314,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 28,
+          "name": "",
+          "type": "releaseSpikes",
+          "x": 3330,
+          "y": 347,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 98
+            },
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 72
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "",
+          "type": "doubleRock",
+          "x": 3925,
+          "y": 335,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 30,
+          "name": "",
+          "type": "jumpSpikes",
+          "x": 5015,
+          "y": 351,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 76
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "",
+          "type": "releaseSpikes",
+          "x": 6775,
+          "y": 334,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "range",
+              "type": "int",
+              "value": 72
+            },
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 74
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "",
+          "type": "jumpSpikes",
+          "x": 7362,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "warningMs",
+              "type": "int",
+              "value": 75
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "",
+          "type": "coin",
+          "x": 184,
+          "y": 242,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 34,
+          "name": "",
+          "type": "coin",
+          "x": 315,
+          "y": 314,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 35,
+          "name": "",
+          "type": "coin",
+          "x": 570,
+          "y": 265,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 36,
+          "name": "",
+          "type": "coin",
+          "x": 805,
+          "y": 315,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 37,
+          "name": "",
+          "type": "coin",
+          "x": 1040,
+          "y": 277,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 38,
+          "name": "",
+          "type": "coin",
+          "x": 1491,
+          "y": 246,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 39,
+          "name": "",
+          "type": "coin",
+          "x": 1740,
+          "y": 307,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 40,
+          "name": "",
+          "type": "coin",
+          "x": 2110,
+          "y": 253,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 41,
+          "name": "",
+          "type": "coin",
+          "x": 2490,
+          "y": 314,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 42,
+          "name": "",
+          "type": "coin",
+          "x": 2710,
+          "y": 312,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 43,
+          "name": "",
+          "type": "coin",
+          "x": 2975,
+          "y": 270,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 44,
+          "name": "",
+          "type": "coin",
+          "x": 3260,
+          "y": 279,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 45,
+          "name": "",
+          "type": "coin",
+          "x": 3570,
+          "y": 266,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 46,
+          "name": "",
+          "type": "coin",
+          "x": 4155,
+          "y": 242,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 47,
+          "name": "",
+          "type": "coin",
+          "x": 4480,
+          "y": 298,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 48,
+          "name": "",
+          "type": "coin",
+          "x": 4780,
+          "y": 262,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 49,
+          "name": "",
+          "type": "coin",
+          "x": 5130,
+          "y": 322,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 50,
+          "name": "",
+          "type": "coin",
+          "x": 5350,
+          "y": 282,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 51,
+          "name": "",
+          "type": "coin",
+          "x": 5905,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 52,
+          "name": "",
+          "type": "coin",
+          "x": 6000,
+          "y": 313,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 53,
+          "name": "",
+          "type": "coin",
+          "x": 6475,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 54,
+          "name": "",
+          "type": "coin",
+          "x": 6760,
+          "y": 257,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 55,
+          "name": "",
+          "type": "coin",
+          "x": 7068,
+          "y": 260,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 56,
+          "name": "",
+          "type": "coin",
+          "x": 7445,
+          "y": 314,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 57,
+          "name": "",
+          "type": "bladeRail",
+          "x": 1280,
+          "y": 337,
+          "width": 425,
+          "height": 88,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "triggerX",
+              "type": "int",
+              "value": 1375
+            },
+            {
+              "name": "highFirst",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "",
+          "type": "bladeRail",
+          "x": 5580,
+          "y": 343,
+          "width": 600,
+          "height": 88,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "triggerX",
+              "type": "int",
+              "value": 5710
+            },
+            {
+              "name": "highFirst",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "",
+          "type": "signalGate",
+          "x": 4510,
+          "y": 328,
+          "width": 72,
+          "height": 22,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Narrator",
+      "type": "objectgroup",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 60,
+          "name": "",
+          "type": "caption",
+          "x": 108,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Nothing here has moved in years."
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "",
+          "type": "caption",
+          "x": 1305,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Mind the telescope assembly."
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "",
+          "type": "caption",
+          "x": 5645,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Same machine. That coin should be safe."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": []
+}
