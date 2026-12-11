@@ -5,6 +5,7 @@ export type Kind = 'bridge' | 'coinBridge' | 'bait' | 'spikes' | 'jumpSpikes' | 
 type ObjectData = readonly [kind: Kind, x: number, y: number, range?: number, warningMs?: number];
 
 export type BladeRail = { left: number; right: number; floorY: number; triggerX: number; highFirst: boolean };
+export type FloodBridge = { deck: Surface; triggerX: number; shelves: Surface[] };
 type Platform = { x: number; y: number; travel: number; channel: string };
 type Switch = { x: number; y: number; channel: string; mounted: boolean };
 
@@ -24,6 +25,7 @@ interface Level {
   vanishingSurfaces: Surface[];
   ceilingSpikes: Surface[];
   bladeRails: BladeRail[];
+  floodBridges: FloodBridge[];
   slidingLedges: Array<{ surface: Surface; triggerX: number; shift: number }>;
   brakeZones: Surface[];
   platforms: Platform[];
@@ -94,6 +96,11 @@ function readMap(source: string): Level {
     bladeRails: objects.filter(item => item.type === 'bladeRail').map(({x,y,width,properties}) => ({
       left:x, right:x+width, floorY:y, triggerX:Number(property(properties,'triggerX')),
       highFirst:property(properties,'highFirst')===true,
+    })),
+    floodBridges: objects.filter(item => item.type === 'floodBridge').map(item => ({
+      deck: surface(item), triggerX:Number(property(item.properties,'triggerX')),
+      shelves:objects.filter(shelf => shelf.type === 'floodShelf' &&
+        property(shelf.properties,'channel')===property(item.properties,'channel')).map(surface),
     })),
     slidingLedges: objects.filter(item => item.type === 'slidingLedge').map(item => ({
       surface: surface(item), triggerX: Number(property(item.properties, 'triggerX')),

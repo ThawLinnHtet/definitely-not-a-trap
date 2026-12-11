@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/latin-700.css';
 import './style.css';
-import { isCollectible, levels, levelsFor, type BladeRail, type Difficulty, type Kind } from './levels';
+import { isCollectible, levels, levelsFor, type BladeRail, type Difficulty, type FloodBridge, type Kind, type Surface } from './levels';
 import { TouchControls } from './touch-controls';
 import { finishRun, formatTime, readRecords, readRun, recordClear, writeRun, type SavedRun } from './run-progress';
 import { playTrapSound, type TrapSound } from './trap-audio';
@@ -58,6 +58,10 @@ type Piece = { type: Kind; sprite: Sprite; x: number; y: number; range: number; 
 type RailPlatform = { sprite: Sprite; left: number; right: number; channel: string; direction: number };
 type SlidingLedge = {
   floor: Sprite; art: Phaser.GameObjects.Graphics; center: number; triggerX: number; shift: number; startedAt?: number;
+};
+type FloodSegment = { floor: Sprite; art: Phaser.GameObjects.Graphics };
+type FloodBridgeState = {
+  deck: FloodSegment; shelves: FloodSegment[]; triggerX: number; startedAt?: number; revealed?: boolean;
 };
 type PressureSwitch = { sprite: Phaser.GameObjects.Image; rail: RailPlatform; offset: number | null; y: number; pressed: boolean };
 let unlocked = 0;
@@ -204,6 +208,7 @@ class Adventure extends Phaser.Scene {
   private pressureSwitches: PressureSwitch[] = [];
   private slidingLedges: SlidingLedge[] = [];
   private bladeRails: Array<BladeRail & { startedAt?: number }> = [];
+  private floodBridges: FloodBridgeState[] = [];
 
   constructor() { super('adventure'); }
   preload() {
@@ -214,6 +219,7 @@ class Adventure extends Phaser.Scene {
     this.load.image('signal-yard', '/art/storm-signal-yard.webp');
     this.load.image('glasshouse', '/art/midnight-glasshouse.webp');
     this.load.image('observatory', '/art/broken-observatory.webp');
+    this.load.image('archive', '/art/sunken-archive.webp');
     this.load.image(heroTexture, '/art/adventurer-motion.png');
   }
   create() {
@@ -355,6 +361,7 @@ class Adventure extends Phaser.Scene {
     this.pressureSwitches=[];
     this.slidingLedges=[];
     this.bladeRails=map.bladeRails.map(rail=>({...rail}));
+    this.floodBridges=[];
     this.terrain?.destroy(true);
     this.actors.forEach(object => object.destroy());
     this.actors = [];
@@ -457,6 +464,7 @@ class Adventure extends Phaser.Scene {
     }).setDepth(10));
     this.syncHero();
     this.colliders.push(this.physics.add.collider(this.player,this.terrain));
+    for (const bridge of map.floodBridges) this.addFloodBridge(bridge);
     for (const [x,y,width] of map.vanishingSurfaces) this.addVanishingBlock(x,y,width);
     for (const [x,y,width] of map.ceilingSpikes) this.addCeilingSpikes(x,y,width);
     for (const {surface:[x,y,width],triggerX,shift} of map.slidingLedges) this.addSlidingLedge(x,y,width,triggerX,shift);
@@ -727,7 +735,9 @@ class Adventure extends Phaser.Scene {
           ? [0x282137,0x443a56,0x665977,0x9d8dad,0x335c55,0x79aa8d]
           : this.map.backdrop==='observatory'
             ? [0x292132,0x4e3c52,0x71546a,0xac7d86,0x62475c,0xc69c77]
-            : palettes[this.index];
+            : this.map.backdrop==='archive'
+              ? [0x252d32,0x3a5251,0x5c7065,0x93998a,0x786341,0xc5a56c]
+              : palettes[this.index];
     const graphics=this.track(this.add.graphics().setDepth(depthOrder));
     const tall=y>=300;
     const depth=blockDepth ?? (tall ? H-y+4 : y<=(this.easyOpening ? 240 : 255) ? 14 : 22);
@@ -1100,6 +1110,53 @@ class Adventure extends Phaser.Scene {
     this.draw.fillStyle(plate).fillRect(x-3,teethY-15,6,3);
 
     if (drop===1 && body.left<=gate.x+15) this.die(gate.x);
+  }
+  private addFloodBridge({deck,triggerX,shelves}: FloodBridge) {
+    const makeSegment=([x,y,width]: Surface,enabled: boolean) => {
+      const depth=18;
+      const floor=this.terrain.create(x+width/2,y+depth/2,'body') as Sprite;
+      floor.setDisplaySize(width,depth).setVisible(false).refreshBody();
+      floor.body!.enable=enabled;
+      const art=this.paintTerrain(x,y,width,2,depth).setVisible(enabled);
+      return {floor,art};
+    };
+    this.floodBridges.push({
+      deck:makeSegment(deck,true), shelves:shelves.map(shelf=>makeSegment(shelf,false)), triggerX,
+    });
+  }
+  private updateFloodBridges() {
+    const player=this.player.body as Phaser.Physics.Arcade.Body;
+    for (const bridge of this.floodBridges) {
+      if (bridge.revealed) continue;
+      const {deck,shelves,triggerX}=bridge;
+      const floor=deck.floor.body!;
+      if (bridge.startedAt===undefined) {
+        if (player.center.x<triggerX || player.center.x>floor.right) continue;
+        bridge.startedAt=this.clock;
+        sound('rock-warning');
+      }
+
+      const elapsed=this.clock-bridge.startedAt;
+      const drop=Phaser.Math.Clamp((elapsed-105)/180,0,1);
+      if (drop===0) {
+        this.draw.fillStyle(0xeaa07d,.9).fillRect(floor.left,floor.top+3,floor.width,3);
+        continue;
+      }
+      if (floor.enable) {
+        floor.enable=false;
+        this.dust.emitParticleAt(floor.left+26,floor.top,9);
+        sound('bridge-snap');
+      }
+      deck.art.setY(Math.round(drop*70)).setAlpha(1-drop);
+      for (const {floor,art} of shelves) {
+        art.setVisible(true).setY(Math.round((1-drop)*54)).setAlpha(drop);
+        floor.body!.enable=drop===1;
+      }
+      if (drop===1) {
+        deck.art.setVisible(false);
+        bridge.revealed=true;
+      }
+    }
   }
   private updateBladeRails() {
     const body=this.player.body as Phaser.Physics.Arcade.Body;
@@ -1517,6 +1574,7 @@ class Adventure extends Phaser.Scene {
     this.updateRails();
     this.updateSlidingLedges();
     this.updateBladeRails();
+    this.updateFloodBridges();
     this.updateEscapeGate(seconds);
     this.updateSignalGate();
     this.updateReturnRoute(seconds);
